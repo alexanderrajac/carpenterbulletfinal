@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation, Navigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { getMyRoles } from "@/lib/products.functions";
@@ -17,6 +17,8 @@ import {
   Key,
   Flame,
   BookOpen,
+  UserCheck,
+  Sparkles,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -34,7 +36,7 @@ function AdminLayout() {
 
   if (isLoading)
     return <div className="p-12 text-center text-muted-foreground">Checking access…</div>;
-  if (!(roles ?? []).includes("admin")) {
+  if (!(roles ?? []).includes("admin") && !(roles ?? []).includes("subadmin")) {
     return (
       <div className="mx-auto max-w-md px-4 py-20 text-center">
         <h1 className="font-display text-3xl">Admin access required</h1>
@@ -51,17 +53,28 @@ function AdminLayout() {
     );
   }
 
-  const tabs = [
-    { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-    { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+  const isSubAdmin = (roles ?? []).includes("subadmin");
+  const isSuperAdmin = (roles ?? []).includes("admin") && !isSubAdmin;
+
+  // Protect sensitive financial, customer orders, and system credentials from subadmins
+  const RESTRICTED_SUBADMIN_PATHS = ["/admin", "/admin/analytics", "/admin/orders", "/admin/vendors", "/admin/api-keys"];
+  if (isSubAdmin && RESTRICTED_SUBADMIN_PATHS.includes(location.pathname)) {
+    return <Navigate to="/admin/products" replace />;
+  }
+
+  const allTabs = [
+    { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true, superAdminOnly: true },
+    { to: "/admin/analytics", label: "Analytics", icon: BarChart3, superAdminOnly: true },
     { to: "/admin/products", label: "Products", icon: Package },
     { to: "/admin/services", label: "Services", icon: Wrench },
     { to: "/admin/categories", label: "Categories", icon: Layers },
-    { to: "/admin/vendors", label: "Vendors", icon: Hammer },
-    { to: "/admin/orders", label: "Orders", icon: ShoppingCart },
+    { to: "/admin/vendors", label: "Vendors", icon: Hammer, superAdminOnly: true },
+    { to: "/admin/orders", label: "Orders", icon: ShoppingCart, superAdminOnly: true },
     { to: "/admin/blog", label: "Blogs & Vlogs (SEO)", icon: BookOpen },
-    { to: "/admin/api-keys", label: "API Keys", icon: Key },
+    { to: "/admin/api-keys", label: "API Keys", icon: Key, superAdminOnly: true },
   ];
+
+  const tabs = isSubAdmin ? allTabs.filter((t) => !t.superAdminOnly) : allTabs;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -83,10 +96,21 @@ function AdminLayout() {
       <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
         {/* Sidebar */}
         <nav className="space-y-1">
-          <div className="px-3 mb-4">
+          <div className="px-3 mb-4 space-y-1.5">
             <h2 className="font-display text-lg font-semibold text-foreground">Admin Panel</h2>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mt-0.5">
-              Management
+            <div>
+              {isSubAdmin ? (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                  <UserCheck className="h-3 w-3" /> Subadmin (Catalog)
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                  <Sparkles className="h-3 w-3" /> Super Admin
+                </span>
+              )}
+            </div>
+            <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold pt-1">
+              {isSubAdmin ? "Catalog Scope" : "Full Control"}
             </p>
           </div>
           {tabs.map((t) => {

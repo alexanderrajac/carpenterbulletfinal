@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/join-carpenter")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.carpenterbullet.com/join-carpenter" }],
     meta: [
       { title: "Join as a Carpenter / Supplier — CarpenterBullet WoodVerse" },
       {

@@ -47,6 +47,11 @@ export function ProductCard({ p, index = 0 }: { p: ProductCardData; index?: numb
     }
   };
 
+  const imageList = p.image_url
+    ? p.image_url.split(",").map((s) => s.trim()).filter(Boolean)
+    : [];
+  const hasMultipleImages = imageList.length > 1;
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -62,15 +67,33 @@ export function ProductCard({ p, index = 0 }: { p: ProductCardData; index?: numb
           {/* Full-display Image Container — tall ratio on mobile so full product is visible */}
           <div className="relative overflow-hidden bg-muted/30" style={{ paddingBottom: '100%', position: 'relative' }}>
             <div className="absolute inset-0 flex items-center justify-center p-1.5 sm:p-2">
+              {/* Primary image */}
               <img
-                src={resolveImage(p.image_url, "f_auto,q_auto,w_700")}
+                src={resolveImage(imageList[0] || p.image_url, "f_auto,q_auto,w_700")}
                 alt={p.name}
                 loading="lazy"
                 width={700}
                 height={700}
-                className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                className={`w-full h-full object-contain transition-all duration-300 ${
+                  hasMultipleImages
+                    ? "group-hover:opacity-0 group-hover:scale-95"
+                    : "group-hover:scale-105"
+                }`}
                 style={{ maxHeight: '100%', maxWidth: '100%' }}
               />
+
+              {/* Secondary image on hover if product has multiple photos */}
+              {hasMultipleImages && (
+                <img
+                  src={resolveImage(imageList[1], "f_auto,q_auto,w_700")}
+                  alt={`${p.name} alternate view`}
+                  loading="lazy"
+                  width={700}
+                  height={700}
+                  className="w-full h-full object-contain absolute inset-0 m-auto p-1.5 sm:p-2 opacity-0 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105 pointer-events-none"
+                  style={{ maxHeight: '100%', maxWidth: '100%' }}
+                />
+              )}
             </div>
 
             {/* Top-left solid wood trust badge */}
@@ -86,6 +109,15 @@ export function ProductCard({ p, index = 0 }: { p: ProductCardData; index?: numb
                 20% OFF
               </span>
             </div>
+
+            {/* Multi-photo indicator pill bottom-right */}
+            {hasMultipleImages && (
+              <div className="absolute right-2 bottom-2 z-10 pointer-events-none">
+                <span className="bg-black/75 backdrop-blur-sm text-white text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow-sm flex items-center gap-1 border border-white/10">
+                  <span className="text-[10px]">📷</span> {imageList.length}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Product info & Buy CTA — compact for mobile */}

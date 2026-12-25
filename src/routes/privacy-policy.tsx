@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/privacy-policy")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.carpenterbullet.com/privacy-policy" }],
     meta: [
       { title: "Privacy Policy — CarpenterBullet" },
       { name: "description", content: "Privacy Policy and data practices for CarpenterBullet." },

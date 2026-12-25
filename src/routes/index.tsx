@@ -25,13 +25,15 @@ import {
   CheckCircle2,
   ShoppingBag,
   Zap,
+  Instagram,
 } from "lucide-react";
+import { InstagramReelEmbed } from "@/components/instagram-reel-embed";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { listProducts, listCategories, listPublicVendors } from "@/lib/products.functions";
 import { listServices, SERVICE_PRESET_HD_IMAGES } from "@/lib/services.functions";
 import { formatPrice } from "@/lib/format";
 import { ProductCard } from "@/components/product-card";
-import { heroImage, resolveImage } from "@/lib/product-images";
+import { heroImage, resolveImage, ceoImage } from "@/lib/product-images";
 import { useState, useRef, useEffect, useCallback } from "react";
 
 const featuredQO = queryOptions({
@@ -44,6 +46,7 @@ const servicesQO = queryOptions({ queryKey: ["services-list"], queryFn: () => li
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.carpenterbullet.com/" }],
     meta: [
       { title: "CarpenterBullet WoodVerse — Buy Timber, Furniture & Carpentry Services in India" },
       {
@@ -683,13 +686,75 @@ function Home() {
       </section>
 
       {/* ========================================================================= */}
-      {/* 3. ARTISAN WORKSHOPS SECTION */}
+      {/* 3. CEO SPOTLIGHT & TWO MASTER CARPENTERS (₹99 HOME VISIT) */}
       {/* ========================================================================= */}
-      <section id="workshops-section" className="mx-auto max-w-7xl px-4 py-12 sm:py-16 sm:px-6 lg:px-8 border-b border-border/40 scroll-mt-20">
-        <div className="mb-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+      <section id="workshops-section" className="mx-auto max-w-7xl px-4 py-12 sm:py-16 sm:px-6 lg:px-8 border-b border-border/40 scroll-mt-20 space-y-10">
+        {/* CEO Portrait & Direct ₹99 Visit Banner */}
+        <div className="rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-950/90 via-zinc-900 to-zinc-950 text-white p-6 sm:p-10 shadow-2xl overflow-hidden">
+          <div className="grid gap-8 lg:grid-cols-[320px_1fr] items-center">
+            <div className="relative mx-auto w-full max-w-[300px] aspect-[3/4] rounded-2xl overflow-hidden border-2 border-amber-500/50 shadow-2xl bg-zinc-900 group">
+              <img
+                src={ceoImage}
+                alt="Alexander Raja — Founder & CEO of CarpenterBullet next to hand-carved temple mandir"
+                className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-4">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-black uppercase tracking-wider">
+                  👑 Founder & CEO
+                </span>
+                <p className="font-display text-base font-bold text-white mt-1">Alexander Raja C.</p>
+                <p className="text-[11px] text-zinc-300">3rd-Gen Master Carpenter • Chennai & TN</p>
+              </div>
+            </div>
+
+            <div className="space-y-4 text-center lg:text-left">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <BadgeCheck className="h-3.5 w-3.5" /> Meet Our 2 Verified Master Carpenters
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
+                Book Alexander Raja or Chidambaram for Just{" "}
+                <span className="text-amber-400">₹99 Visiting Charge</span>
+              </h2>
+              <p className="text-sm text-zinc-300 leading-relaxed max-w-2xl">
+                No middlemen, no broker commission. Directly book our two trusted master artisans —{" "}
+                <strong className="text-white">Alexander Raja (Founder & CEO)</strong> or{" "}
+                <strong className="text-white">Chidambaram (Senior Master Carpenter)</strong> — for an at-home inspection, measurement & exact quote anywhere in Chennai, South Chennai & Villupuram for just ₹99.
+              </p>
+
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+                <Link
+                  to="/book-service/$serviceId"
+                  params={{ serviceId: "32b0836a-23ed-44e4-bd6e-22881e1c1e75" }}
+                  search={{ vendor: "8e1ec1ef-3ec5-4d9f-bc9f-94dd85d9a1ab" } as any}
+                  className="inline-flex items-center gap-2 rounded-full bg-amber-500 hover:bg-amber-400 text-zinc-950 px-6 py-3 text-xs sm:text-sm font-black shadow-lg transition active:scale-95"
+                >
+                  ⚡ Book Alexander Raja (₹99 Visit)
+                </Link>
+                <Link
+                  to="/book-service/$serviceId"
+                  params={{ serviceId: "32b0836a-23ed-44e4-bd6e-22881e1c1e75" }}
+                  search={{ vendor: "c756dfc2-72f2-4ed9-a216-c92b30be7d0a" } as any}
+                  className="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white px-6 py-3 text-xs sm:text-sm font-bold transition active:scale-95"
+                >
+                  🛠️ Book Chidambaram (₹99 Visit)
+                </Link>
+                <a
+                  href="https://wa.me/918248651695?text=Hello%20Alexander%20Raja%20(CEO),%20I%20want%20to%20book%20the%20%E2%82%B999%20carpenter%20home%20visit!"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-3 text-xs sm:text-sm font-bold transition"
+                >
+                  <MessageCircle className="h-4 w-4" /> WhatsApp CEO Direct
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
             <span className="text-xs uppercase tracking-[0.2em] font-extrabold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-3.5 py-1.5 rounded-full inline-flex items-center gap-1.5 border border-amber-500/20">
-              <Sparkles className="h-3.5 w-3.5" /> Artisan Network
+              <Sparkles className="h-3.5 w-3.5" /> Verified Master Carpenters
             </span>
             <motion.h2
               initial={{ opacity: 0 }}
@@ -697,72 +762,86 @@ function Home() {
               viewport={{ once: true }}
               className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl text-foreground"
             >
-              Direct Commission Workshops
+              Our Two Trusted Carpenters
             </motion.h2>
             <p className="mt-2 text-muted-foreground text-sm max-w-2xl">
-              Connect directly with master craftsmen in Chennai, Villupuram, Coimbatore, and Tamil Nadu for custom woodwork.
+              Book either master craftsman directly for ₹99 visiting charge or commission custom teak furniture & interiors.
             </p>
           </div>
           <Link
             to="/shops"
             className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-amber-600 dark:text-amber-400 hover:underline group cursor-pointer"
           >
-            View All Workshops <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            View Carpenter Profiles <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
 
-        {/* Verified Workshops Grid */}
+        {/* Verified Workshops Grid — 2 Master Carpenters */}
         {vendors.length === 0 ? (
           <div className="text-center py-16 bg-muted/20 border border-border/60 rounded-3xl">
             <Hammer className="mx-auto h-10 w-10 text-muted-foreground animate-bounce" />
             <p className="mt-4 text-sm text-muted-foreground">No workshops registered yet.</p>
           </div>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {vendors.slice(0, 3).map((v: any, idx: number) => (
+          <div className="grid gap-6 md:grid-cols-2">
+            {vendors.slice(0, 2).map((v: any, idx: number) => (
               <motion.div
                 key={v.id}
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
                 viewport={{ once: true }}
                 transition={{ delay: Math.min(idx * 0.04, 0.15) }}
-                className="group relative rounded-2xl border border-border/60 bg-card p-6 shadow-sm hover:shadow-lg hover:border-primary/45 transition-all duration-300 flex flex-col justify-between"
+                className="group relative rounded-3xl border border-border/80 bg-card p-6 shadow-sm hover:shadow-xl hover:border-amber-500/50 transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="h-10 w-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-500 group-hover:scale-105 transition-transform duration-300 overflow-hidden">
-                      {v.avatar_url ? (
-                        <img src={resolveImage(v.avatar_url)} alt="" className="h-full w-full object-cover" />
-                      ) : (
-                        <Hammer className="h-5 w-5" />
-                      )}
+                  <div className="flex items-start justify-between gap-3 mb-4">
+                    <div className="flex items-center gap-3.5">
+                      <div className="h-14 w-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-500 group-hover:scale-105 transition-transform duration-300 overflow-hidden shrink-0">
+                        {v.avatar_url ? (
+                          <img src={resolveImage(v.avatar_url)} alt={v.owner_name} className="h-full w-full object-cover object-top" />
+                        ) : (
+                          <Hammer className="h-6 w-6" />
+                        )}
+                      </div>
+                      <div>
+                        <h3 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                          {v.business_name}
+                        </h3>
+                        <p className="text-xs font-medium text-muted-foreground">Master Artisan: {v.owner_name}</p>
+                        <div className="flex items-center gap-2 mt-1 text-[11px]">
+                          <span className="text-amber-500 font-bold flex items-center gap-0.5">
+                            <Star className="h-3 w-3 fill-current" /> 4.9 Verified
+                          </span>
+                          <span className="text-muted-foreground">• {v.city}, {v.state}</span>
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="font-display text-lg font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-1">
-                        {v.business_name}
-                      </h3>
-                      <p className="text-xs text-muted-foreground">Owner: {v.owner_name}</p>
-                    </div>
+                    <span className="shrink-0 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">
+                      ₹99 Visit
+                    </span>
                   </div>
                   {v.bio && (
-                    <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed line-clamp-3 mb-4 min-h-[54px]">
+                    <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed line-clamp-3 mb-5 min-h-[54px]">
                       {v.bio}
                     </p>
                   )}
                 </div>
 
-                <div className="border-t border-border/40 pt-4 mt-2 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                    <MapPin className="h-3.5 w-3.5 text-zinc-400" />
-                    {v.city}, {v.state}
-                  </span>
-                  
+                <div className="border-t border-border/50 pt-4 mt-2 flex flex-wrap items-center gap-2.5">
+                  <Link
+                    to="/book-service/$serviceId"
+                    params={{ serviceId: "32b0836a-23ed-44e4-bd6e-22881e1c1e75" }}
+                    search={{ vendor: v.id } as any}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 px-4 py-2.5 text-xs font-black shadow-sm transition active:scale-95"
+                  >
+                    ⚡ Book {v.owner_name} — ₹99 Visit
+                  </Link>
                   <Link
                     to="/carpenter/$id"
                     params={{ id: v.id }}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline group cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-xl border border-border bg-muted/40 hover:bg-accent px-4 py-2.5 text-xs font-semibold text-foreground transition cursor-pointer"
                   >
-                    Visit Workshop <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    Profile <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               </motion.div>
@@ -774,7 +853,7 @@ function Home() {
             to="/shops"
             className="inline-flex items-center justify-center gap-2 w-full rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-md active:scale-95 transition-all cursor-pointer"
           >
-            View All Artisan Workshops <ArrowRight className="h-4 w-4" />
+            View All Carpenter Profiles <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
@@ -908,6 +987,61 @@ function Home() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Live Instagram Workshop Reels Spotlight */}
+      <section className="bg-zinc-950 text-white border-y border-amber-500/30 py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-10">
+            <div className="max-w-xl text-center lg:text-left space-y-4">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-pink-500/20 via-purple-500/20 to-amber-500/20 border border-pink-500/30 text-pink-400">
+                <Instagram className="h-3.5 w-3.5" /> Watch on Instagram • @business.raja.c
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                Live Workshop Craftsmanship
+              </h2>
+              <p className="text-sm text-zinc-300 leading-relaxed">
+                Step inside the Tamil Nadu workshop with <strong className="text-amber-400">Founder & CEO Alexander Raja</strong>. Watch raw seasoned teak logs transformed into hand-carved temple pooja mandirs, solid wood doors, and precision doorstep installations.
+              </p>
+
+              <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+                <a
+                  href="https://www.instagram.com/business.raja.c/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-pink-600 via-purple-600 to-amber-600 text-white text-xs font-bold shadow-lg hover:brightness-110 transition active:scale-95 cursor-pointer"
+                >
+                  <Instagram className="h-4 w-4" /> Follow @business.raja.c
+                </a>
+                <Link
+                  to="/reels"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 hover:border-amber-500 text-amber-400 text-xs font-bold transition"
+                >
+                  Explore All WoodReels →
+                </Link>
+                <a
+                  href="https://wa.me/918248651695?text=Hi%20Alexander%20Raja!%20I%20saw%20your%20Instagram%20Reel%20(DYR17lbSTCL)%20on%20CarpenterBullet.%20I%20want%20to%20discuss%20a%20woodworking%20order."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md transition active:scale-95 cursor-pointer"
+                >
+                  <MessageCircle className="h-4 w-4" /> WhatsApp Founder
+                </a>
+              </div>
+            </div>
+
+            {/* Reel Frame Container */}
+            <div className="w-full max-w-sm sm:max-w-md">
+              <InstagramReelEmbed
+                permalink="https://www.instagram.com/reel/DYR17lbSTCL/"
+                title="Alexander Raja Live Workshop Reel"
+                caption="Behind-the-scenes master woodcraft, carved pooja mandirs & solid teak doors at CarpenterBullet by Alexander Raja (@business.raja.c)."
+                authorHandle="@business.raja.c"
+                authorUrl="https://www.instagram.com/business.raja.c/"
+              />
             </div>
           </div>
         </div>

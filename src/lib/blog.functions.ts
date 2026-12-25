@@ -39,11 +39,11 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     id: "blog-wooden-watercan-amma-design",
     title: "Coming Soon: Handcrafted Wooden Water Can with 'Amma' (Mom & Child) Design | 100% Eco-Friendly Wood Flask by Alexander Raja",
     slug: "coming-soon-handcrafted-wooden-watercan-amma-mom-design",
-    summary: "Introducing CarpenterBullet's upcoming artisan innovation: a 100% organic, hand-carved wooden water bottle featuring the timeless 'Amma' (Mother & Child) portrait. Handcrafted by Master Artisan Alexander Raja (@business.raja.c). Learn about the natural woodcraft, health benefits, and reserve your pre-order edition.",
+    summary: "Introducing CarpenterBullet's upcoming artisan innovation: a 100% organic, hand-carved wooden water bottle featuring the timeless 'Amma' (Mother & Child) portrait. Handcrafted by Master Artisan Alexander Raja (@business_raja.c). Learn about the natural woodcraft, health benefits, and reserve your pre-order edition.",
     content: `
 ### The Sacred Bond of "Amma" Sculpted into Living Organic Timber
 
-Water is the essence of life, and a mother's love is its purest foundation. At CarpenterBullet, under the visionary chisels of **Master Artisan Alexander Raja ([@business.raja.c](https://www.instagram.com/business.raja.c/))**, we are thrilled to unveil our upcoming handcrafted creation: the **Solid Wooden Water Can with Hand-Carved "Amma" (Mother & Child) Relief Sculpture**.
+Water is the essence of life, and a mother's love is its purest foundation. At CarpenterBullet, under the visionary chisels of **Master Artisan Alexander Raja ([@business_raja.c](https://www.instagram.com/business_raja.c/))**, we are thrilled to unveil our upcoming handcrafted creation: the **Solid Wooden Water Can with Hand-Carved "Amma" (Mother & Child) Relief Sculpture**.
 
 In an era saturated with synthetic plastics, cheap metal flasks, and throwaway containers, this wooden water can bridges ancient South Indian woodcraft with modern, sustainable living. Each piece begins as a single cylindrical log of seasoned, non-toxic hardwood, meticulously turned, bored, and hand-carved with chisels to bring a tender portrait of a mother cradling her child to life.
 
@@ -82,7 +82,7 @@ The centerpiece of this bottle is the delicate, hand-chiseled portrait of a moth
 | Specification | Details |
 | :--- | :--- |
 | **Product Name** | Handcrafted Wooden Water Can ("Amma" Collector Edition) |
-| **Artisan Sculptor** | Alexander Raja ([@business.raja.c](https://www.instagram.com/business.raja.c/)) |
+| **Artisan Sculptor** | Alexander Raja ([@business_raja.c](https://www.instagram.com/business_raja.c/)) |
 | **Material** | 100% Seasoned Organic Hardwood / Sustainable Bamboo |
 | **Finish** | Non-Toxic Food-Grade Natural Beeswax Seal |
 | **Capacity** | 750 ml & 1000 ml Variants |
@@ -93,9 +93,9 @@ The centerpiece of this bottle is the delicate, hand-chiseled portrait of a moth
 
 ---
 
-#### 📱 Watch the Making Process on Instagram (@business.raja.c)
+#### 📱 Watch the Making Process on Instagram (@business_raja.c)
 
-Follow master artisan Alexander Raja directly on his official Instagram handle **[@business.raja.c](https://www.instagram.com/business.raja.c/)** to watch behind-the-scenes vlogs of the lathe turning, chisel profiling, and organic curing process.
+Follow master artisan Alexander Raja directly on his official Instagram handle **[@business_raja.c](https://www.instagram.com/business_raja.c/)** to watch behind-the-scenes vlogs of the lathe turning, chisel profiling, and organic curing process.
 
 > **Meet Master Artisan Alexander Raja**:
 > "I wanted to create something that people hold in their hands every day—something that reminds them of the unconditional warmth and sacrifice of a mother, while protecting our environment from toxic plastics."
@@ -127,13 +127,13 @@ We are producing an initial limited batch of only **100 numbered Collector's Edi
 ---
 
 > **Ready to Reserve Your "Amma" Wooden Water Bottle?**
-> Click below to connect directly with Alexander Raja on WhatsApp at **+91 82486 51695** or message him on Instagram **@business.raja.c**!
+> Click below to connect directly with Alexander Raja on WhatsApp at **+91 82486 51695** or message him on Instagram **@business_raja.c**!
     `,
-    videoUrl: "https://www.instagram.com/business.raja.c/",
-    authorInstagram: "https://www.instagram.com/business.raja.c/",
+    videoUrl: "https://www.instagram.com/reel/DfgStpFhi9a/embed",
+    authorInstagram: "https://www.instagram.com/business_raja.c/",
     isVlog: true,
     category: "Eco Products & Art",
-    authorName: "Alexander Raja (@business.raja.c)",
+    authorName: "Alexander Raja (@business_raja.c)",
     authorRole: "Founder & Master Sculptor, CarpenterBullet",
     carpenterId: "master-raja",
     villupuramLocation: "Perungalathur, Vandalur & Chennai",
@@ -145,7 +145,7 @@ We are producing an initial limited batch of only **100 numbered Collector's Edi
       "Mom Design Wooden Flask",
       "Eco Friendly Water Bottle Chennai",
       "Hand Carved Wood Art",
-      "Alexander Raja Instagram business.raja.c",
+      "Alexander Raja Instagram business_raja.c",
       "Sustainable Woodcraft Tamil Nadu",
       "Handmade Gift Perungalathur Vandalur",
       "Organic Wooden Drinkware"
@@ -157,7 +157,7 @@ We are producing an initial limited batch of only **100 numbered Collector's Edi
     isFeatured: true,
     status: "published",
     metaTitle: "Coming Soon: Handcrafted Wooden Water Can with Amma Design | CarpenterBullet",
-    metaDescription: "Pre-order the exclusive hand-carved wooden water bottle featuring the 'Amma' (Mother & Child) art design by Alexander Raja (@business.raja.c). Zero plastic, 100% organic wood."
+    metaDescription: "Pre-order the exclusive hand-carved wooden water bottle featuring the 'Amma' (Mother & Child) art design by Alexander Raja (@business_raja.c). Zero plastic, 100% organic wood."
   },
   {
     id: "blog-perungalathur-vandalur",

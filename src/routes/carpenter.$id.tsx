@@ -20,17 +20,21 @@ const storefrontQO = (id: string) =>
 
 export const Route = createFileRoute("/carpenter/$id")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(storefrontQO(params.id)),
-  head: ({ loaderData }) => ({
-    meta: loaderData
-      ? [
-          { title: `${loaderData.profile.business_name} — Carpenter Profile` },
-          {
-            name: "description",
-            content: `Browse custom solid wood furniture, raw lumber, and craftsmanship by ${loaderData.profile.business_name} from ${loaderData.profile.city}, ${loaderData.profile.state}.`,
-          },
-        ]
-      : [{ title: "Carpenter Storefront — CarpenterBullet" }],
-  }),
+  head: ({ loaderData, params }) => {
+    const canonicalUrl = `https://www.carpenterbullet.com/carpenter/${params.id}`;
+    return {
+      links: [{ rel: "canonical", href: canonicalUrl }],
+      meta: loaderData
+        ? [
+            { title: `${loaderData.profile.business_name} — Carpenter Profile` },
+            {
+              name: "description",
+              content: `Browse custom solid wood furniture, raw lumber, and craftsmanship by ${loaderData.profile.business_name} from ${loaderData.profile.city}, ${loaderData.profile.state}.`,
+            },
+          ]
+        : [{ title: "Carpenter Storefront — CarpenterBullet" }],
+    };
+  },
   component: CarpenterStorefrontPage,
   notFoundComponent: () => <div className="p-20 text-center">Carpenter profile not found.</div>,
 });
@@ -110,7 +114,15 @@ function CarpenterStorefrontPage() {
           </div>
 
           {/* Quick Stats / Contacts */}
-          <div className="w-full md:w-auto shrink-0 flex flex-col sm:flex-row md:flex-col gap-3 pt-4 md:pt-0 border-t border-white/10 md:border-t-0">
+          <div className="w-full md:w-auto shrink-0 flex flex-col gap-3 pt-4 md:pt-0 border-t border-white/10 md:border-t-0">
+            <Link
+              to="/book-service/$serviceId"
+              params={{ serviceId: "32b0836a-23ed-44e4-bd6e-22881e1c1e75" }}
+              search={{ vendor: profile.id } as any}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 px-5 py-3 text-xs sm:text-sm font-black shadow-lg shadow-amber-500/20 transition cursor-pointer active:scale-95"
+            >
+              ⚡ Book Home Visit — Just ₹99
+            </Link>
             <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex-1">
               <span className="text-xs text-zinc-400 block font-medium uppercase tracking-wider">
                 Direct UPI / Payment ID

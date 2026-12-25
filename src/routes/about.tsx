@@ -4,6 +4,7 @@ import founderUrl from "@/assets/founder.jpg";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.carpenterbullet.com/about" }],
     meta: [
       { title: "About Us — CarpenterBullet WoodVerse | Master Craftsmen, South India" },
       {

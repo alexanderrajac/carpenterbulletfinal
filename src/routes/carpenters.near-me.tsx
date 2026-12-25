@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Hammer,
+  Camera,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -47,6 +48,7 @@ export const Route = createFileRoute("/carpenters/near-me")({
 });
 
 const NEARBY_AREAS = [
+  { name: "Mannivakkam", slug: "mannivakkam", pincode: "600048", arrival: "15-20 mins", active: "5 Active Now", landmark: "Mannivakkam Junction, Nallambakkam Rd, Otteri border" },
   { name: "Vandalur", slug: "vandalur", pincode: "600048", arrival: "15-20 mins", active: "5 Active Now", landmark: "Zoo, Crescent Univ, Kolapakkam" },
   { name: "Perungalathur", slug: "perungalathur", pincode: "600063", arrival: "15-25 mins", active: "6 Active Now", landmark: "Peerkankaranai, Srinivasa Nagar, GST Rd" },
   { name: "Urapakkam", slug: "urapakkam", pincode: "603210", arrival: "20-25 mins", active: "4 Active Now", landmark: "Karanai Puducherry, Priya Nagar, Station" },
@@ -140,12 +142,19 @@ function CarpenterNearMePage() {
             </button>
 
             <a
-              href="https://wa.me/918248651695?text=Hello%20Master%20Carpenter%20Raja,%20I%20need%20a%20carpenter%20near%20me.%20Please%20let%20me%20know%20your%20arrival%20time."
+              href="https://wa.me/918248651695?text=Hello%20Master%20Carpenter%20Raja,%20I%20am%20sending%20a%20photo%20of%20my%20carpentry%20repair%20near%20me.%20Please%20check%20and%20send%20the%20price%20estimate%20and%20arrival%20time."
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-6 py-3.5 rounded-full shadow-lg transition-transform hover:scale-105 cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-sm font-black px-6 py-3.5 rounded-full shadow-lg shadow-emerald-950/40 transition-transform hover:scale-105 cursor-pointer"
             >
-              <MessageSquare className="w-4 h-4" /> WhatsApp Carpenter Raja (Instant)
+              <Camera className="w-4 h-4 text-zinc-950" /> 📸 Send Photo on WhatsApp (Instant Quote)
+            </a>
+
+            <a
+              href="tel:8248651695"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-zinc-950 text-sm font-bold px-6 py-3.5 rounded-full shadow-lg transition-transform hover:scale-105 cursor-pointer"
+            >
+              <Phone className="w-4 h-4" /> Call 8248651695
             </a>
           </div>
 
@@ -155,6 +164,77 @@ function CarpenterNearMePage() {
               <span>Location matched: <strong>{detectedLocality}</strong> (Carpenters available for immediate dispatch)</span>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* 📸 2-Minute WhatsApp Photo Quote Banner */}
+      <section className="max-w-6xl mx-auto px-4 pt-8">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-950/90 via-zinc-900 to-emerald-950/90 border-2 border-emerald-500/50 p-6 sm:p-8 shadow-2xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              <Camera className="w-3.5 h-3.5 text-emerald-400" /> Fast 2-Minute WhatsApp Estimate
+            </span>
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+              Snap a Photo & WhatsApp for Instant Price Quote
+            </h2>
+            <p className="text-sm text-zinc-300 leading-relaxed font-light">
+              Got a broken door, jammed Godrej lock, loose wardrobe hinge, or need modular furniture assembled? Snap a quick photo or video — Master Carpenter Raja will reply with an exact upfront estimate and arrival time in 2 minutes.
+            </p>
+          </div>
+
+          <a
+            href="https://wa.me/918248651695?text=Hello%20Master%20Carpenter%20Raja,%20I%20am%20sending%20a%20photo%20of%20my%20carpentry%20repair%20near%20me.%20Please%20check%20and%20send%20the%20price%20estimate%20and%20arrival%20time."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full lg:w-auto shrink-0 inline-flex items-center justify-center gap-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-sm px-7 py-4 rounded-2xl shadow-xl shadow-emerald-950/50 transition transform active:scale-95 cursor-pointer text-center whitespace-nowrap"
+          >
+            <Camera className="w-5 h-5 text-zinc-950" />
+            <span>📸 Send Photo on WhatsApp</span>
+          </a>
+        </div>
+      </section>
+
+      {/* Popular Services Near Me Section */}
+      <section className="max-w-6xl mx-auto px-4 pt-10">
+        <div className="mb-6">
+          <span className="text-xs font-bold text-amber-400 uppercase tracking-widest">Instant Problem Solutions</span>
+          <h2 className="font-display text-2xl font-bold text-white mt-1">
+            Top Carpentry Services Searched Near You
+          </h2>
+          <p className="text-xs text-zinc-400">Fixed rate cards, 20–30 min arrival, 30-day warranty</p>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {[
+            { slug: "door", name: "Door Repair", icon: "🚪", rate: "from ₹149" },
+            { slug: "lock", name: "Lock / Godrej", icon: "🔐", rate: "from ₹99" },
+            { slug: "wardrobe-sliding-door", name: "Sliding Wardrobe", icon: "🗄️", rate: "from ₹299" },
+            { slug: "mosquito-net", name: "Mosquito Net", icon: "🪟", rate: "from ₹499" },
+            { slug: "kitchen", name: "Modular Kitchen", icon: "🍳", rate: "from ₹499" },
+            { slug: "furniture-assembly", name: "Furniture Assembly", icon: "🪑", rate: "from ₹199" },
+            { slug: "bed", name: "Bed Repair", icon: "🛏️", rate: "from ₹249" },
+            { slug: "cupboard", name: "Cupboard / Drawer", icon: "🗄️", rate: "from ₹149" },
+            { slug: "pooja-mandir", name: "Pooja Mandir", icon: "🕉️", rate: "from ₹299" },
+            { slug: "dining-table-repair", name: "Dining Table", icon: "🍽️", rate: "from ₹199" },
+            { slug: "termite-wood-treatment", name: "Termite Treatment", icon: "🐛", rate: "from ₹499" },
+            { slug: "wooden-flooring", name: "Wooden Flooring", icon: "🪵", rate: "₹49/sq.ft" },
+          ].map((srv) => (
+            <Link
+              key={srv.slug}
+              to="/carpenters/near-me/$service"
+              params={{ service: srv.slug }}
+              className="bg-zinc-900 border border-zinc-800 hover:border-amber-500/60 rounded-2xl p-3.5 text-center group transition-all duration-300 hover:-translate-y-1 block shadow-sm"
+            >
+              <div className="text-2xl mb-1.5">{srv.icon}</div>
+              <div className="font-bold text-xs text-white group-hover:text-amber-400 transition-colors line-clamp-1">
+                {srv.name}
+              </div>
+              <div className="text-[10px] text-emerald-400 font-semibold mt-0.5">{srv.rate}</div>
+              <div className="text-[10px] text-zinc-500 mt-1 flex items-center justify-center gap-0.5">
+                Near Me <ChevronRight className="h-2.5 w-2.5" />
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -202,6 +282,27 @@ function CarpenterNearMePage() {
           ))}
         </div>
       </section>
+
+      {/* Mobile Sticky Booking Bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-50 p-2.5 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800 shadow-2xl flex items-center justify-between gap-2 sm:hidden pb-safe">
+        <a
+          href="https://wa.me/918248651695?text=Hello%20Master%20Carpenter%20Raja,%20I%20am%20sending%20a%20photo%20of%20my%20carpentry%20repair%20near%20me.%20Please%20check%20and%20send%20the%20price%20estimate%20and%20arrival%20time."
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex-1 flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black py-3 px-2 rounded-xl shadow-md active:scale-95 transition-transform"
+        >
+          <Camera className="w-4 h-4 shrink-0 text-emerald-200 animate-pulse" />
+          <span>📸 Photo Quote</span>
+        </a>
+
+        <a
+          href="tel:8248651695"
+          className="flex-1 flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-zinc-950 text-xs font-extrabold py-3 px-3 rounded-xl shadow-md active:scale-95 transition-transform"
+        >
+          <Phone className="w-4 h-4 shrink-0" />
+          <span>Call 8248651695</span>
+        </a>
+      </div>
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as ApartmentsRouteImport } from './routes/apartments'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as CartRouteImport } from './routes/cart'
@@ -26,7 +27,9 @@ import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ReelsRouteImport } from './routes/reels'
 import { Route as RequirementsRouteImport } from './routes/requirements'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ReturnPolicyRouteImport } from './routes/return-policy'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as ShippingPolicyRouteImport } from './routes/shipping-policy'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as ShopsRouteImport } from './routes/shops'
 import { Route as TermsOfServiceRouteImport } from './routes/terms-of-service'
@@ -60,6 +63,7 @@ import { Route as AuthenticatedVendorProfileRouteImport } from './routes/_authen
 import { Route as AuthenticatedVendorProjectsRouteImport } from './routes/_authenticated/vendor.projects'
 import { Route as AuthenticatedVendorReferralsRouteImport } from './routes/_authenticated/vendor.referrals'
 import { Route as CarpentersCityAreaRouteImport } from './routes/carpenters.$city.$area'
+import { Route as CarpentersNearMeServiceRouteImport } from './routes/carpenters.near-me.$service'
 import { Route as CarpentersCityAreaServiceRouteImport } from './routes/carpenters.$city.$area.$service'
 
 const IndexRoute = IndexRouteImport.update({
@@ -74,6 +78,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApartmentsRoute = ApartmentsRouteImport.update({
+  id: '/apartments',
+  path: '/apartments',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -146,9 +155,19 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReturnPolicyRoute = ReturnPolicyRouteImport.update({
+  id: '/return-policy',
+  path: '/return-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ServicesRoute = ServicesRouteImport.update({
   id: '/services',
   path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShippingPolicyRoute = ShippingPolicyRouteImport.update({
+  id: '/shipping-policy',
+  path: '/shipping-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopRoute = ShopRouteImport.update({
@@ -331,6 +350,11 @@ const CarpentersCityAreaRoute = CarpentersCityAreaRouteImport.update({
   path: '/carpenters/$city/$area',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CarpentersNearMeServiceRoute = CarpentersNearMeServiceRouteImport.update({
+  id: '/$service',
+  path: '/$service',
+  getParentRoute: () => CarpentersNearMeRoute,
+} as any)
 const CarpentersCityAreaServiceRoute =
   CarpentersCityAreaServiceRouteImport.update({
     id: '/$service',
@@ -341,6 +365,7 @@ const CarpentersCityAreaServiceRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/apartments': typeof ApartmentsRoute
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRouteWithChildren
   '/cart': typeof CartRoute
@@ -355,7 +380,9 @@ export interface FileRoutesByFullPath {
   '/reels': typeof ReelsRoute
   '/requirements': typeof RequirementsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/return-policy': typeof ReturnPolicyRoute
   '/services': typeof ServicesRoute
+  '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRoute
   '/shops': typeof ShopsRoute
   '/terms-of-service': typeof TermsOfServiceRoute
@@ -367,7 +394,7 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/book-service/$serviceId': typeof BookServiceServiceIdRoute
   '/carpenter/$id': typeof CarpenterIdRoute
-  '/carpenters/near-me': typeof CarpentersNearMeRoute
+  '/carpenters/near-me': typeof CarpentersNearMeRouteWithChildren
   '/product/$slug': typeof ProductSlugRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
@@ -387,6 +414,7 @@ export interface FileRoutesByFullPath {
   '/vendor/projects': typeof AuthenticatedVendorProjectsRoute
   '/vendor/referrals': typeof AuthenticatedVendorReferralsRoute
   '/carpenters/$city/$area': typeof CarpentersCityAreaRouteWithChildren
+  '/carpenters/near-me/$service': typeof CarpentersNearMeServiceRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/vendor/': typeof AuthenticatedVendorIndexRoute
   '/carpenters/$city/$area/$service': typeof CarpentersCityAreaServiceRoute
@@ -394,6 +422,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/apartments': typeof ApartmentsRoute
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRouteWithChildren
   '/cart': typeof CartRoute
@@ -408,7 +437,9 @@ export interface FileRoutesByTo {
   '/reels': typeof ReelsRoute
   '/requirements': typeof RequirementsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/return-policy': typeof ReturnPolicyRoute
   '/services': typeof ServicesRoute
+  '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRoute
   '/shops': typeof ShopsRoute
   '/terms-of-service': typeof TermsOfServiceRoute
@@ -418,7 +449,7 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/book-service/$serviceId': typeof BookServiceServiceIdRoute
   '/carpenter/$id': typeof CarpenterIdRoute
-  '/carpenters/near-me': typeof CarpentersNearMeRoute
+  '/carpenters/near-me': typeof CarpentersNearMeRouteWithChildren
   '/product/$slug': typeof ProductSlugRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
@@ -438,6 +469,7 @@ export interface FileRoutesByTo {
   '/vendor/projects': typeof AuthenticatedVendorProjectsRoute
   '/vendor/referrals': typeof AuthenticatedVendorReferralsRoute
   '/carpenters/$city/$area': typeof CarpentersCityAreaRouteWithChildren
+  '/carpenters/near-me/$service': typeof CarpentersNearMeServiceRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/vendor': typeof AuthenticatedVendorIndexRoute
   '/carpenters/$city/$area/$service': typeof CarpentersCityAreaServiceRoute
@@ -447,6 +479,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
+  '/apartments': typeof ApartmentsRoute
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRouteWithChildren
   '/cart': typeof CartRoute
@@ -461,7 +494,9 @@ export interface FileRoutesById {
   '/reels': typeof ReelsRoute
   '/requirements': typeof RequirementsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/return-policy': typeof ReturnPolicyRoute
   '/services': typeof ServicesRoute
+  '/shipping-policy': typeof ShippingPolicyRoute
   '/shop': typeof ShopRoute
   '/shops': typeof ShopsRoute
   '/terms-of-service': typeof TermsOfServiceRoute
@@ -473,7 +508,7 @@ export interface FileRoutesById {
   '/blog/$slug': typeof BlogSlugRoute
   '/book-service/$serviceId': typeof BookServiceServiceIdRoute
   '/carpenter/$id': typeof CarpenterIdRoute
-  '/carpenters/near-me': typeof CarpentersNearMeRoute
+  '/carpenters/near-me': typeof CarpentersNearMeRouteWithChildren
   '/product/$slug': typeof ProductSlugRoute
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/_authenticated/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
@@ -493,6 +528,7 @@ export interface FileRoutesById {
   '/_authenticated/vendor/projects': typeof AuthenticatedVendorProjectsRoute
   '/_authenticated/vendor/referrals': typeof AuthenticatedVendorReferralsRoute
   '/carpenters/$city/$area': typeof CarpentersCityAreaRouteWithChildren
+  '/carpenters/near-me/$service': typeof CarpentersNearMeServiceRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/vendor/': typeof AuthenticatedVendorIndexRoute
   '/carpenters/$city/$area/$service': typeof CarpentersCityAreaServiceRoute
@@ -502,6 +538,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/apartments'
     | '/auth'
     | '/blog'
     | '/cart'
@@ -516,7 +553,9 @@ export interface FileRouteTypes {
     | '/reels'
     | '/requirements'
     | '/reset-password'
+    | '/return-policy'
     | '/services'
+    | '/shipping-policy'
     | '/shop'
     | '/shops'
     | '/terms-of-service'
@@ -548,6 +587,7 @@ export interface FileRouteTypes {
     | '/vendor/projects'
     | '/vendor/referrals'
     | '/carpenters/$city/$area'
+    | '/carpenters/near-me/$service'
     | '/admin/'
     | '/vendor/'
     | '/carpenters/$city/$area/$service'
@@ -555,6 +595,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/apartments'
     | '/auth'
     | '/blog'
     | '/cart'
@@ -569,7 +610,9 @@ export interface FileRouteTypes {
     | '/reels'
     | '/requirements'
     | '/reset-password'
+    | '/return-policy'
     | '/services'
+    | '/shipping-policy'
     | '/shop'
     | '/shops'
     | '/terms-of-service'
@@ -599,6 +642,7 @@ export interface FileRouteTypes {
     | '/vendor/projects'
     | '/vendor/referrals'
     | '/carpenters/$city/$area'
+    | '/carpenters/near-me/$service'
     | '/admin'
     | '/vendor'
     | '/carpenters/$city/$area/$service'
@@ -607,6 +651,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/about'
+    | '/apartments'
     | '/auth'
     | '/blog'
     | '/cart'
@@ -621,7 +666,9 @@ export interface FileRouteTypes {
     | '/reels'
     | '/requirements'
     | '/reset-password'
+    | '/return-policy'
     | '/services'
+    | '/shipping-policy'
     | '/shop'
     | '/shops'
     | '/terms-of-service'
@@ -653,6 +700,7 @@ export interface FileRouteTypes {
     | '/_authenticated/vendor/projects'
     | '/_authenticated/vendor/referrals'
     | '/carpenters/$city/$area'
+    | '/carpenters/near-me/$service'
     | '/_authenticated/admin/'
     | '/_authenticated/vendor/'
     | '/carpenters/$city/$area/$service'
@@ -662,6 +710,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
+  ApartmentsRoute: typeof ApartmentsRoute
   AuthRoute: typeof AuthRoute
   BlogRoute: typeof BlogRouteWithChildren
   CartRoute: typeof CartRoute
@@ -676,7 +725,9 @@ export interface RootRouteChildren {
   ReelsRoute: typeof ReelsRoute
   RequirementsRoute: typeof RequirementsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ReturnPolicyRoute: typeof ReturnPolicyRoute
   ServicesRoute: typeof ServicesRoute
+  ShippingPolicyRoute: typeof ShippingPolicyRoute
   ShopRoute: typeof ShopRoute
   ShopsRoute: typeof ShopsRoute
   TermsOfServiceRoute: typeof TermsOfServiceRoute
@@ -684,7 +735,7 @@ export interface RootRouteChildren {
   WishlistRoute: typeof WishlistRoute
   BookServiceServiceIdRoute: typeof BookServiceServiceIdRoute
   CarpenterIdRoute: typeof CarpenterIdRoute
-  CarpentersNearMeRoute: typeof CarpentersNearMeRoute
+  CarpentersNearMeRoute: typeof CarpentersNearMeRouteWithChildren
   ProductSlugRoute: typeof ProductSlugRoute
   CarpentersCityAreaRoute: typeof CarpentersCityAreaRouteWithChildren
 }
@@ -710,6 +761,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apartments': {
+      id: '/apartments'
+      path: '/apartments'
+      fullPath: '/apartments'
+      preLoaderRoute: typeof ApartmentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -810,11 +868,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/return-policy': {
+      id: '/return-policy'
+      path: '/return-policy'
+      fullPath: '/return-policy'
+      preLoaderRoute: typeof ReturnPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/services': {
       id: '/services'
       path: '/services'
       fullPath: '/services'
       preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shipping-policy': {
+      id: '/shipping-policy'
+      path: '/shipping-policy'
+      fullPath: '/shipping-policy'
+      preLoaderRoute: typeof ShippingPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop': {
@@ -1048,6 +1120,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CarpentersCityAreaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/carpenters/near-me/$service': {
+      id: '/carpenters/near-me/$service'
+      path: '/$service'
+      fullPath: '/carpenters/near-me/$service'
+      preLoaderRoute: typeof CarpentersNearMeServiceRouteImport
+      parentRoute: typeof CarpentersNearMeRoute
+    }
     '/carpenters/$city/$area/$service': {
       id: '/carpenters/$city/$area/$service'
       path: '/$service'
@@ -1139,6 +1218,17 @@ const BlogRouteChildren: BlogRouteChildren = {
 
 const BlogRouteWithChildren = BlogRoute._addFileChildren(BlogRouteChildren)
 
+interface CarpentersNearMeRouteChildren {
+  CarpentersNearMeServiceRoute: typeof CarpentersNearMeServiceRoute
+}
+
+const CarpentersNearMeRouteChildren: CarpentersNearMeRouteChildren = {
+  CarpentersNearMeServiceRoute: CarpentersNearMeServiceRoute,
+}
+
+const CarpentersNearMeRouteWithChildren =
+  CarpentersNearMeRoute._addFileChildren(CarpentersNearMeRouteChildren)
+
 interface CarpentersCityAreaRouteChildren {
   CarpentersCityAreaServiceRoute: typeof CarpentersCityAreaServiceRoute
 }
@@ -1154,6 +1244,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
+  ApartmentsRoute: ApartmentsRoute,
   AuthRoute: AuthRoute,
   BlogRoute: BlogRouteWithChildren,
   CartRoute: CartRoute,
@@ -1168,7 +1259,9 @@ const rootRouteChildren: RootRouteChildren = {
   ReelsRoute: ReelsRoute,
   RequirementsRoute: RequirementsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ReturnPolicyRoute: ReturnPolicyRoute,
   ServicesRoute: ServicesRoute,
+  ShippingPolicyRoute: ShippingPolicyRoute,
   ShopRoute: ShopRoute,
   ShopsRoute: ShopsRoute,
   TermsOfServiceRoute: TermsOfServiceRoute,
@@ -1176,7 +1269,7 @@ const rootRouteChildren: RootRouteChildren = {
   WishlistRoute: WishlistRoute,
   BookServiceServiceIdRoute: BookServiceServiceIdRoute,
   CarpenterIdRoute: CarpenterIdRoute,
-  CarpentersNearMeRoute: CarpentersNearMeRoute,
+  CarpentersNearMeRoute: CarpentersNearMeRouteWithChildren,
   ProductSlugRoute: ProductSlugRoute,
   CarpentersCityAreaRoute: CarpentersCityAreaRouteWithChildren,
 }

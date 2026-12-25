@@ -31,12 +31,19 @@ export const Route = createFileRoute("/blog/$slug")({
     const post = await getBlogBySlug(params.slug);
     return { post };
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
     const post = loaderData?.post;
-    if (!post) return { meta: [{ title: "Blog Not Found | CarpenterBullet" }] };
+    const canonicalUrl = `https://www.carpenterbullet.com/blog/${params.slug}`;
+    if (!post) {
+      return {
+        links: [{ rel: "canonical", href: canonicalUrl }],
+        meta: [{ title: "Blog Not Found | CarpenterBullet" }],
+      };
+    }
 
     const schemaJson = generateBlogJSONLD(post);
     return {
+      links: [{ rel: "canonical", href: canonicalUrl }],
       meta: [
         { title: `${post.metaTitle || post.title} | CarpenterBullet Blog` },
         {
@@ -233,7 +240,7 @@ function BlogDetailPage() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex items-end p-3">
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pink-600/90 text-white text-[10px] font-bold">
-                        <Instagram className="h-3.5 w-3.5" /> @business.raja.c
+                        <Instagram className="h-3.5 w-3.5" /> @business_raja.c
                       </span>
                     </div>
                   </div>
@@ -245,19 +252,19 @@ function BlogDetailPage() {
                       Watch Live Hand-Carving & Workshop Reels
                     </h3>
                     <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                      Follow Master Artisan Alexander Raja on his official Instagram profile <strong>@business.raja.c</strong> to watch live chisel detailing, woodturning, and workshop stories of the Amma wooden water bottle.
+                      Follow Master Artisan Alexander Raja on his official Instagram profile <strong>@business_raja.c</strong> to watch live chisel detailing, woodturning, and workshop stories of the Amma wooden water bottle.
                     </p>
                     <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-2">
                       <a
-                        href={post.authorInstagram || "https://www.instagram.com/business.raja.c/"}
+                        href={post.authorInstagram || "https://www.instagram.com/business_raja.c/"}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-pink-600 via-purple-600 to-amber-600 text-white font-extrabold text-xs shadow-lg hover:brightness-110 transition active:scale-95 cursor-pointer"
                       >
-                        <Instagram className="h-4 w-4" /> Watch Reels on @business.raja.c <ExternalLink className="h-3.5 w-3.5" />
+                        <Instagram className="h-4 w-4" /> Watch Reels on @business_raja.c <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                       <a
-                        href="https://wa.me/918248651695?text=Hi%20Alexander%20Raja!%20I%20saw%20your%20Handcrafted%20Wooden%20Water%20Can%20with%20Amma%20design%20on%20Instagram%20(@business.raja.c).%20I%20want%20to%20pre-order%20the%20Collector's%20Edition!"
+                        href="https://wa.me/918248651695?text=Hi%20Alexander%20Raja!%20I%20saw%20your%20Handcrafted%20Wooden%20Water%20Can%20with%20Amma%20design%20on%20Instagram%20(@business_raja.c).%20I%20want%20to%20pre-order%20the%20Collector's%20Edition!"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-lg transition active:scale-95 cursor-pointer"
@@ -335,7 +342,7 @@ function BlogDetailPage() {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-pink-600 via-purple-600 to-amber-600 text-white font-extrabold text-xs shadow-md hover:brightness-110 transition active:scale-95 cursor-pointer"
                     >
-                      <Instagram className="h-4 w-4" /> Watch on Instagram (@business.raja.c)
+                      <Instagram className="h-4 w-4" /> Watch on Instagram (@business_raja.c)
                     </a>
                   )}
                   <a
@@ -493,12 +500,12 @@ function BlogDetailPage() {
 
             <div className="flex flex-wrap gap-2.5 w-full sm:w-auto justify-center sm:justify-end">
               <a
-                href={post.authorInstagram || "https://www.instagram.com/business.raja.c/"}
+                href={post.authorInstagram || "https://www.instagram.com/business_raja.c/"}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-pink-600 to-amber-600 px-4 py-2.5 text-xs font-extrabold text-white hover:brightness-110 transition active:scale-95 cursor-pointer shadow-md"
               >
-                <Instagram className="h-4 w-4" /> Instagram (@business.raja.c)
+                <Instagram className="h-4 w-4" /> Instagram (@business_raja.c)
               </a>
               <a
                 href="tel:+918248651695"

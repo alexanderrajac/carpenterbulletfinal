@@ -94,38 +94,42 @@ function parseProductMetadata(description: string | null | undefined) {
 
 export const Route = createFileRoute("/product/$slug")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(productQO(params.slug)),
-  head: ({ loaderData }) => ({
-    meta: loaderData
-      ? [
-          { title: `${loaderData.name} — Buy Online | CarpenterBullet WoodVerse` },
-          {
-            name: "description",
-            content: `Buy ${loaderData.name} online at CarpenterBullet WoodVerse. ${loaderData.description
-              ?.replace(/\[.*?\]/g, "")
-              .trim()
-              .slice(0, 120)} Handcrafted in South India.`,
-          },
-          {
-            name: "keywords",
-            content: `${loaderData.name}, buy online, solid wood, teak, handcrafted, CarpenterBullet, WoodVerse${loaderData.seo_keywords ? `, ${loaderData.seo_keywords}` : ''}`,
-          },
-          { property: "og:title", content: `${loaderData.name} — CarpenterBullet WoodVerse` },
-          {
-            property: "og:description",
-            content: loaderData.description
-              ?.replace(/\[.*?\]/g, "")
-              .trim()
-              .slice(0, 160),
-          },
-          { property: "og:image", content: resolveImage(loaderData.image_url) },
-          { property: "og:type", content: "product" },
-        ]
-      : [{ title: "Wood Product — CarpenterBullet WoodVerse" }],
-  }),
+  head: ({ loaderData, params }) => {
+    const canonicalUrl = `https://www.carpenterbullet.com/product/${params.slug}`;
+    return {
+      links: [{ rel: "canonical", href: canonicalUrl }],
+      meta: loaderData
+        ? [
+            { title: `${loaderData.name} — Buy Online | CarpenterBullet WoodVerse` },
+            {
+              name: "description",
+              content: `Buy ${loaderData.name} online at CarpenterBullet WoodVerse. ${loaderData.description
+                ?.replace(/\[.*?\]/g, "")
+                .trim()
+                .slice(0, 120)} Handcrafted in South India.`,
+            },
+            {
+              name: "keywords",
+              content: `${loaderData.name}, buy online, solid wood, teak, handcrafted, CarpenterBullet, WoodVerse${loaderData.seo_keywords ? `, ${loaderData.seo_keywords}` : ''}`,
+            },
+            { property: "og:title", content: `${loaderData.name} — CarpenterBullet WoodVerse` },
+            {
+              property: "og:description",
+              content: loaderData.description
+                ?.replace(/\[.*?\]/g, "")
+                .trim()
+                .slice(0, 160),
+            },
+            { property: "og:image", content: resolveImage(loaderData.image_url) },
+            { property: "og:type", content: "product" },
+          ]
+        : [{ title: "Wood Product — CarpenterBullet WoodVerse" }],
+    };
+  },
   component: ProductPage,
   pendingComponent: ProductSkeleton,
   notFoundComponent: () => <div className="p-20 text-center">Product not found.</div>,
-  errorComponent: ({ error }) => <div className="p-12 text-center">{error.message}</div>,
+  errorComponent: ({ error }) => <div className="p-12 text-center">{(error as any)?.message || "An unexpected error occurred."}</div>,
 });
 
 function ProductPage() {

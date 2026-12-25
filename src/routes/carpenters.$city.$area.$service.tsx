@@ -23,6 +23,7 @@ import {
   Instagram,
   Video,
   Play,
+  Camera,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { buildProgrammaticSEOMeta, buildProgrammaticJSONLD } from "@/lib/seo-builder";
@@ -85,24 +86,44 @@ const TAMIL_NADU_POPULAR_AREAS: Record<string, string[]> = {
     "Vadamarudur",
   ],
   chennai: [
-    "Perungalathur",
+    "Mannivakkam",
     "Vandalur",
+    "Perungalathur",
     "Tambaram",
-    "Guduvanchery",
     "Urapakkam",
+    "Guduvanchery",
+    "Mudichur",
     "Chromepet",
     "Pallavaram",
     "Selaiyur",
     "Medavakkam",
-    "Mudichur",
-    "Mannivakkam",
-    "Anna Nagar",
+    "Sholinganallur",
+    "Navalur",
+    "Thoraipakkam",
+    "Perumbakkam",
+    "Siruseri",
+    "Kelambakkam",
     "Velachery",
-    "Ambattur",
-    "T Nagar",
-    "Adyar",
-    "Porur",
     "Madipakkam",
+    "Guindy",
+    "Porur",
+    "Ramapuram",
+    "Iyyappanthangal",
+    "Poonamallee",
+    "Adyar",
+    "Besant Nagar",
+    "Thiruvanmiyur",
+    "Mylapore",
+    "Alwarpet",
+    "T Nagar",
+    "Nungambakkam",
+    "Anna Nagar",
+    "Mogappair",
+    "Ambattur",
+    "Kolathur",
+    "Kilpauk",
+    "Vadapalani",
+    "KK Nagar",
   ],
   kanchipuram: ["Sriperumbudur", "Oragadam", "Kanchipuram Town", "Walajabad", "Sunguvarchatram"],
   coimbatore: ["RS Puram", "Gandhipuram", "Peelamedu", "Saravanampatti", "Singanallur"],
@@ -113,11 +134,17 @@ const TAMIL_NADU_POPULAR_AREAS: Record<string, string[]> = {
 
 const POPULAR_SERVICES_SLUGS = [
   { name: "Wooden Door Fitting & Repair", slug: "door" },
-  { name: "Cupboard & Soft-Close Hinge Fitting", slug: "cupboard" },
-  { name: "Furniture Assembly & Bed Dismantling", slug: "furniture-assembly" },
+  { name: "Mosquito Net & Balcony Mesh", slug: "mosquito-net" },
   { name: "Lock & Godrej Latch Repair", slug: "lock" },
-  { name: "Shelf & Cabinet Wall Drilling", slug: "shelf" },
+  { name: "Cupboard & Soft-Close Hinge Fitting", slug: "cupboard" },
+  { name: "Sliding Wardrobe Channel & Roller", slug: "wardrobe-sliding-door" },
   { name: "Modular Kitchen Wooden Repair", slug: "kitchen" },
+  { name: "Furniture Assembly & Bed Dismantling", slug: "furniture-assembly" },
+  { name: "Hydraulic Storage Bed & Cot Repair", slug: "bed" },
+  { name: "Shelf & Cabinet Wall Drilling", slug: "shelf" },
+  { name: "Pooja Mandir & Wall Mandapam", slug: "pooja-mandir" },
+  { name: "Bathroom Door Water Damage Repair", slug: "bathroom-door-repair" },
+  { name: "Door Stopper & Hydraulic Closer", slug: "door-stopper-closer" },
 ];
 
 function ProgrammaticSEOLandingPage() {
@@ -221,6 +248,7 @@ function ProgrammaticSEOLandingPage() {
     <div className="min-h-screen bg-slate-950 text-slate-100 pb-24">
       {/* JSON-LD Structured Data Injection */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd.breadcrumbsSchema }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd.localBusinessSchema }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd.serviceSchema }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd.faqSchema }} />
 
@@ -252,6 +280,9 @@ function ProgrammaticSEOLandingPage() {
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> 30-Day Warranty Verified
               </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30">
+                தமிழ் & English பேசும் கைதேர்ந்த தச்சர்கள்
+              </span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
@@ -279,12 +310,24 @@ function ProgrammaticSEOLandingPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-4">
-              <Link
-                to="/services"
-                className="px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-xl transition transform active:scale-95 cursor-pointer"
+              <a
+                href={`https://wa.me/918248651695?text=${encodeURIComponent(
+                  `Hello Master Carpenter Raja, I am sending a photo for ${formattedService} in ${formattedArea}, ${formattedCity}. Please check and send the price estimate and arrival time.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs sm:text-sm flex items-center gap-2 shadow-xl shadow-emerald-950/40 transition transform active:scale-95 cursor-pointer"
               >
-                <Wrench className="w-4 h-4" /> Book Doorstep Service Now
-              </Link>
+                <Camera className="w-4 h-4 text-zinc-950" /> 📸 Send Photo on WhatsApp (Instant Quote)
+              </a>
+
+              <a
+                href="tel:8248651695"
+                className="px-5 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg transition active:scale-95 cursor-pointer"
+              >
+                <Phone className="w-4 h-4" /> Call 8248651695
+              </a>
+
               <Link
                 to="/services"
                 className="px-5 py-3.5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs sm:text-sm flex items-center gap-2 border border-zinc-700 cursor-pointer"
@@ -311,6 +354,52 @@ function ProgrammaticSEOLandingPage() {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 mt-12 space-y-12">
+        {/* 📸 2-Minute WhatsApp Photo Quote Banner */}
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-950/90 via-zinc-900 to-emerald-950/90 border-2 border-emerald-500/50 p-6 sm:p-8 shadow-2xl">
+          <div className="absolute top-0 right-0 -mt-8 -mr-8 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+          
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative z-10">
+            <div className="space-y-3 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                  <Camera className="w-3.5 h-3.5 text-emerald-400" /> Instant 2-Minute Quote
+                </span>
+                <span className="text-xs text-zinc-400 font-medium">⚡ 100% Free Inspection Quote • No Middlemen</span>
+              </div>
+
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                Send Photo of Your {formattedService}. Get Exact Price in 2 Mins.
+              </h2>
+
+              <p className="text-sm text-zinc-300 leading-relaxed font-light">
+                Need {formattedService.toLowerCase()} in {formattedArea}? Snap a photo on your phone and WhatsApp Master Carpenter Raja. We'll check the issue and send you the exact fixed rate and arrival time.
+              </p>
+            </div>
+
+            <div className="w-full lg:w-auto shrink-0 flex flex-col sm:flex-row lg:flex-col gap-3">
+              <a
+                href={`https://wa.me/918248651695?text=${encodeURIComponent(
+                  `Hello Master Carpenter Raja, I am sending a photo for ${formattedService} in ${formattedArea}, ${formattedCity}. Please check and send the price estimate and arrival time.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-sm px-7 py-4 rounded-2xl shadow-xl shadow-emerald-950/50 transition transform active:scale-95 cursor-pointer text-center whitespace-nowrap"
+              >
+                <Camera className="w-5 h-5 text-zinc-950 shrink-0" />
+                <span>📸 Send Photo on WhatsApp</span>
+              </a>
+
+              <a
+                href="tel:8248651695"
+                className="inline-flex items-center justify-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs px-5 py-3 rounded-xl border border-zinc-700 transition cursor-pointer text-center"
+              >
+                <Phone className="w-4 h-4 text-amber-400" />
+                <span>Or Call: 8248651695</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
         {/* Verified Carpenters List */}
         <section className="space-y-6">
           <div className="flex items-center justify-between">
@@ -385,12 +474,12 @@ function ProgrammaticSEOLandingPage() {
               </p>
             </div>
             <a
-              href="https://www.instagram.com/business.raja.c/"
+              href="https://www.instagram.com/business_raja.c/"
               target="_blank"
               rel="noopener noreferrer"
               className="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-amber-600 text-white font-extrabold text-xs flex items-center gap-2 shadow-md hover:brightness-110 transition active:scale-95 w-fit shrink-0"
             >
-              <Instagram className="w-4 h-4" /> Follow @business.raja.c
+              <Instagram className="w-4 h-4" /> Follow @business_raja.c
             </a>
           </div>
 
@@ -406,7 +495,7 @@ function ProgrammaticSEOLandingPage() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/40 flex flex-col justify-between p-5">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pink-500/20 border border-pink-500/40 text-[10px] font-bold text-pink-300">
-                    <Instagram className="w-3 h-3" /> @business.raja.c
+                    <Instagram className="w-3 h-3" /> @business_raja.c
                   </span>
                   <span className="text-[10px] font-semibold text-zinc-300 bg-black/60 px-2 py-0.5 rounded-full border border-white/10">
                     Live Workshop
@@ -415,7 +504,7 @@ function ProgrammaticSEOLandingPage() {
 
                 <div className="flex flex-col items-center justify-center my-auto">
                   <a
-                    href="https://www.instagram.com/business.raja.c/"
+                    href="https://www.instagram.com/business_raja.c/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-14 h-14 rounded-full bg-amber-500/90 text-zinc-950 flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-transform"
@@ -567,6 +656,62 @@ function ProgrammaticSEOLandingPage() {
           </div>
         </section>
 
+        {/* The 3-Engine Flywheel: Doorstep Service + Custom Teak Furniture + Raw Timber */}
+        <section className="bg-gradient-to-br from-zinc-900 to-zinc-950 border border-amber-500/30 rounded-3xl p-6 sm:p-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-amber-400">Complete Woodcraft Ecosystem</span>
+              <h2 className="text-2xl font-bold text-white mt-1">
+                Beyond Repairs: India's Vertically Integrated Wood Enterprise
+              </h2>
+              <p className="text-xs text-zinc-400 mt-1 max-w-2xl">
+                From quick doorstep repairs to custom handcrafted solid teak furniture and raw timber supply across {formattedArea} and Tamil Nadu.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-2xl">⚡</span>
+                <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">Active Now</span>
+              </div>
+              <h3 className="font-bold text-sm text-white">Engine 1: 15-Min Doorstep Service</h3>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Immediate doorstep dispatch in {formattedArea}. Door repairs, Godrej lock replacements, wardrobe alignment, and IKEA assembly starting from just ₹89.
+              </p>
+            </div>
+
+            <div className="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-2xl">🪑</span>
+                <span className="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/20">Custom Orders</span>
+              </div>
+              <h3 className="font-bold text-sm text-white">Engine 2: Solid Teak Custom Furniture</h3>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Handcrafted solid CP Teak cots, dining tables, pooja mandirs, and modular kitchen cabinets made to order with a 5-year wood warranty.
+              </p>
+              <Link to="/shop" search={{ category: "all" }} className="text-xs text-amber-400 hover:underline inline-flex items-center gap-1 font-semibold">
+                Explore Furniture Catalog →
+              </Link>
+            </div>
+
+            <div className="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-2xl">🪵</span>
+                <span className="text-[10px] font-bold text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded-full border border-blue-500/20">B2B & Retail</span>
+              </div>
+              <h3 className="font-bold text-sm text-white">Engine 3: Wholesale Timber & Plywood</h3>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Kiln-dried seasoned hardwood lumber, BWP grade marine plywood, soft-close hydraulic hardware, and carpenter toolkits supplied at direct mill rates.
+              </p>
+              <Link to="/shop" search={{ category: "raw-wood" }} className="text-xs text-blue-400 hover:underline inline-flex items-center gap-1 font-semibold">
+                View Timber Wholesale →
+              </Link>
+            </div>
+          </div>
+        </section>
+
         {/* Interlinking Matrix (Other Areas & Services) */}
         <section className="bg-zinc-900/60 border border-zinc-800 rounded-3xl p-6 space-y-6">
           <div>
@@ -610,6 +755,29 @@ function ProgrammaticSEOLandingPage() {
             </div>
           </div>
         </section>
+      </div>
+
+      {/* Sticky Mobile Booking Bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-50 p-2.5 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800 shadow-2xl flex items-center justify-between gap-2 sm:hidden pb-safe">
+        <a
+          href={`https://wa.me/918248651695?text=${encodeURIComponent(
+            `Hello Master Carpenter Raja, I am sending a photo for ${formattedService} in ${formattedArea}, ${formattedCity}. Please check and send the price estimate and arrival time.`
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex-1 flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black py-3 px-2 rounded-xl shadow-md active:scale-95 transition-transform"
+        >
+          <Camera className="w-4 h-4 shrink-0 text-emerald-200 animate-pulse" />
+          <span>📸 Photo Quote</span>
+        </a>
+
+        <a
+          href="tel:8248651695"
+          className="flex-1 flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-zinc-950 text-xs font-extrabold py-3 px-3 rounded-xl shadow-md active:scale-95 transition-transform"
+        >
+          <Phone className="w-4 h-4 shrink-0" />
+          <span>Call 8248651695</span>
+        </a>
       </div>
     </div>
   );

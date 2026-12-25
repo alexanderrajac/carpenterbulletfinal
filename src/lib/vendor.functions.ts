@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { serverCache } from "@/lib/server-cache";
 
 async function assertVendor(supabase: ReturnType<typeof Object>, userId: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -23,7 +24,7 @@ const VendorProductInput = z.object({
   name: z.string().min(1).max(160),
   description: z.string().max(4000).default(""),
   price_cents: z.number().int().min(0).max(100_000_000),
-  image_url: z.string().max(500).nullable().optional(),
+  image_url: z.string().max(5000).nullable().optional(),
   category_id: z.string().uuid().nullable().optional(),
   stock: z.number().int().min(0).max(100000),
   featured: z.boolean().default(false),
@@ -79,6 +80,8 @@ export const vendorUpsertProduct = createServerFn({ method: "POST" })
         }, { onConflict: "product_id,vendor_id" });
       if (offerErr) throw new Error(offerErr.message);
 
+      serverCache.invalidate("products:");
+      serverCache.invalidate("product:");
       return { id: productId };
     }
 
@@ -118,6 +121,8 @@ export const vendorUpsertProduct = createServerFn({ method: "POST" })
       });
     if (offerErr) throw new Error(offerErr.message);
 
+    serverCache.invalidate("products:");
+    serverCache.invalidate("product:");
     return { id: productId };
   });
 
@@ -154,6 +159,8 @@ export const vendorDeleteProduct = createServerFn({ method: "POST" })
       }
     }
 
+    serverCache.invalidate("products:");
+    serverCache.invalidate("product:");
     return { ok: true };
   });
 

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { getService, searchNearbyCarpenters, createServiceBooking } from "@/lib/services.functions";
+import { getService, searchNearbyCarpenters, createPublicServiceBooking } from "@/lib/services.functions";
 import { formatPrice } from "@/lib/format";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -138,7 +138,9 @@ function BookServicePage() {
   const [isCustomTime, setIsCustomTime] = useState(false);
 
   const [customer, setCustomer] = useState({ name: "", phone: "" });
-  const [selectedVendor, setSelectedVendor] = useState<string | null>(null);
+  const preselectedVendorId =
+    typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("vendor") : null;
+  const [selectedVendor, setSelectedVendor] = useState<string | null>(preselectedVendorId);
   const [notes, setNotes] = useState("");
   const [confirmedBooking, setConfirmedBooking] = useState<any>(null);
 
@@ -156,9 +158,19 @@ function BookServicePage() {
     enabled: !!address.district && step >= 3,
   });
 
+  useEffect(() => {
+    if (carpenters && carpenters.length > 0 && (!selectedVendor || !carpenters.some((c: any) => c.vendor_id === selectedVendor))) {
+      setSelectedVendor(
+        preselectedVendorId && carpenters.some((c: any) => c.vendor_id === preselectedVendorId)
+          ? preselectedVendorId
+          : carpenters[0].vendor_id
+      );
+    }
+  }, [carpenters, preselectedVendorId]);
+
   const selectedCarpenter = carpenters?.find((c: any) => c.vendor_id === selectedVendor);
 
-  const submitBooking = useServerFn(createServiceBooking);
+  const submitBooking = useServerFn(createPublicServiceBooking);
   const bookingMutation = useMutation({
     mutationFn: () =>
       submitBooking({
@@ -609,14 +621,16 @@ function BookServicePage() {
                 </div>
 
                 {!authed && (
-                  <div className="p-4 bg-muted/40 border border-border rounded-2xl text-center space-y-3">
-                    <p className="text-xs text-muted-foreground">Please sign in to complete your booking.</p>
+                  <div className="p-3 bg-emerald-500/5 border border-emerald-500/20 rounded-2xl flex items-center justify-between gap-2 text-xs">
+                    <span className="text-muted-foreground">
+                      Booking as <strong className="text-foreground">Guest</strong> (no account needed)
+                    </span>
                     <Link
                       to="/auth"
                       search={{ redirect: `/book-service/${serviceId}` }}
-                      className="inline-flex items-center gap-1.5 justify-center rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90 shadow-sm"
+                      className="text-primary font-semibold hover:underline shrink-0"
                     >
-                      Sign In <ArrowRight className="h-3.5 w-3.5" />
+                      Sign In (optional)
                     </Link>
                   </div>
                 )}
@@ -714,7 +728,9 @@ function BookServicePage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Assigned Carpenter</span>
-                    <span className="font-semibold text-primary">Master Carpenter Raja C (8248651695)</span>
+                    <span className="font-semibold text-primary">
+                      {selectedCarpenter?.profile?.owner_name || "Alexander Raja C."} ({selectedCarpenter?.profile?.phone_number || "8248651695"})
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Date</span>
@@ -735,14 +751,14 @@ function BookServicePage() {
                 {/* WhatsApp Carpenter Action */}
                 <div className="pt-2">
                   <a
-                    href={`https://wa.me/918248651695?text=${encodeURIComponent(
-                      `Hello Master Carpenter Raja, I have booked ${service.name} on CarpenterBullet WoodVerse.\n\n📅 Date: ${schedule.date}\n⏰ Arrival Slot: ${schedule.slot}\n📍 Address: ${address.line1}, ${address.city}, ${address.district}\n🔖 Reference: ${confirmedBooking?.booking_number || "CB-BOOKING"}\n\nPlease confirm arrival.`
+                    href={`https://wa.me/91${(selectedCarpenter?.profile?.phone_number || "8248651695").replace(/\D/g, "").slice(-10)}?text=${encodeURIComponent(
+                      `Hello Master Carpenter ${selectedCarpenter?.profile?.owner_name || "Raja"}, I have booked ${service.name} on CarpenterBullet WoodVerse.\n\n📅 Date: ${schedule.date}\n⏰ Arrival Slot: ${schedule.slot}\n📍 Address: ${address.line1}, ${address.city}, ${address.district}\n🔖 Reference: ${confirmedBooking?.booking_number || "CB-BOOKING"}\n\nPlease confirm arrival.`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-6 py-3 shadow-md transition-all cursor-pointer"
                   >
-                    <MessageCircle className="h-4 w-4" /> Chat with Carpenter Raja on WhatsApp
+                    <MessageCircle className="h-4 w-4" /> Chat with {selectedCarpenter?.profile?.owner_name || "Carpenter Raja"} on WhatsApp
                   </a>
                 </div>
 
@@ -788,7 +804,7 @@ function BookServicePage() {
                   <button
                     type="button"
                     onClick={() => bookingMutation.mutate()}
-                    disabled={!canProceedStep(4) || !authed || bookingMutation.isPending}
+                    disabled={!canProceedStep(4) || bookingMutation.isPending}
                     className="rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-emerald-700 disabled:opacity-40 cursor-pointer transition flex items-center gap-1"
                   >
                     {bookingMutation.isPending ? (

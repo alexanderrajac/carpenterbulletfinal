@@ -32,6 +32,7 @@ import {
   Paintbrush,
   Shield,
   Timer,
+  Camera,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -42,6 +43,7 @@ const servicesQO = queryOptions({
 
 export const Route = createFileRoute("/services")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.carpenterbullet.com/services" }],
     meta: [
       { title: "Urban Doorstep Carpentry Services — CarpenterBullet" },
       {
@@ -293,6 +295,37 @@ function ServicesPage() {
                 <Search className="h-4 w-4 stroke-[2.5]" />
               </div>
             </div>
+          </motion.div>
+
+          {/* 📸 Instant WhatsApp Photo Quote Banner */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+            className="mt-6 max-w-xl mx-auto rounded-2xl bg-gradient-to-r from-emerald-950/80 via-zinc-900 to-emerald-950/80 border-2 border-emerald-500/50 p-4 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-3 text-left"
+          >
+            <div className="flex items-center gap-3">
+              <div className="h-11 w-11 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0">
+                <Camera className="h-5 w-5 animate-pulse" />
+              </div>
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 block">
+                  ⚡ Instant 2-Minute Quote
+                </span>
+                <h4 className="text-sm font-bold text-white">Snap a Photo of Your Carpentry Repair</h4>
+                <p className="text-[11px] text-zinc-300">Master Raja will check and reply with exact cost & arrival time.</p>
+              </div>
+            </div>
+
+            <a
+              href="https://wa.me/918248651695?text=Hello%20Master%20Carpenter%20Raja,%20I%20am%20sending%20a%20photo%20of%20my%20carpentry%20repair.%20Please%20check%20and%20send%20the%20price%20estimate%20and%20arrival%20time."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs px-5 py-3 rounded-xl shadow-md transition transform active:scale-95 whitespace-nowrap cursor-pointer"
+            >
+              <Camera className="w-4 h-4 text-zinc-950" />
+              <span>📸 Send Photo</span>
+            </a>
           </motion.div>
         </div>
       </section>

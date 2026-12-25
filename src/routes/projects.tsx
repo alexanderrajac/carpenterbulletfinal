@@ -17,6 +17,23 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/projects")({
+  head: () => ({
+    links: [{ rel: "canonical", href: "https://www.carpenterbullet.com/projects" }],
+    meta: [
+      { title: "Carpentry Projects & Portfolio — CarpenterBullet WoodVerse" },
+      {
+        name: "description",
+        content:
+          "Explore real completed carpentry work, custom wardrobes, modular kitchens, wooden doors, and artisanal woodwork by verified master carpenters.",
+      },
+      { property: "og:title", content: "Carpentry Projects Portfolio — CarpenterBullet" },
+      {
+        property: "og:description",
+        content:
+          "Real site photos and finished woodworking projects by CarpenterBullet craftsmen across Tamil Nadu.",
+      },
+    ],
+  }),
   component: ProjectsPortfolioPage,
 });
 
@@ -136,6 +153,22 @@ function ProjectsPortfolioPage() {
                       </span>
                     </div>
                   </div>
+
+                  {/* Additional Gallery Photos Strip */}
+                  {proj.gallery_images && proj.gallery_images.length > 0 && (
+                    <div className="px-6 pt-3 pb-0 flex items-center gap-2 overflow-x-auto">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">
+                        +{proj.gallery_images.length} Photos:
+                      </span>
+                      <div className="flex gap-1.5">
+                        {proj.gallery_images.map((gImg: string, idx: number) => (
+                          <div key={idx} className="w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-slate-200 dark:border-slate-800">
+                            <img src={gImg} alt={`Work detail ${idx + 1}`} className="w-full h-full object-cover" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   <div className="p-6 space-y-4">
                     <div className="flex items-center justify-between">

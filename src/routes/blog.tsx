@@ -20,6 +20,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 export const Route = createFileRoute("/blog")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.carpenterbullet.com/blog" }],
     meta: [
       { title: "Woodworking Blogs & Video Vlogs | CarpenterBullet" },
       {

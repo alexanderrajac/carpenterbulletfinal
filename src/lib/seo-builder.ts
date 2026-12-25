@@ -65,6 +65,44 @@ export function buildProgrammaticJSONLD(data: ProgrammaticSEOData, faqs: Array<{
     ]
   };
 
+  const localBusinessSchema = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": `CarpenterBullet — Verified Carpenters in ${data.area}`,
+    "image": "https://images.unsplash.com/photo-1538688525198-9b88f6f53126?auto=format&fit=crop&w=1200&q=80",
+    "telephone": "+918248651695",
+    "priceRange": "₹89 - ₹1599",
+    "url": data.canonicalUrl,
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": data.area,
+      "addressRegion": data.city,
+      "addressCountry": "IN"
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": "12.8924",
+      "longitude": "80.0827"
+    },
+    "openingHoursSpecification": {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "opens": "08:00",
+      "closes": "21:00"
+    },
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "4.9",
+      "reviewCount": "1420"
+    },
+    "areaServed": [
+      {
+        "@type": "AdministrativeArea",
+        "name": `${data.area}, ${data.city}`
+      }
+    ]
+  };
+
   const serviceSchema = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -72,6 +110,8 @@ export function buildProgrammaticJSONLD(data: ProgrammaticSEOData, faqs: Array<{
     "provider": {
       "@type": "LocalBusiness",
       "name": "CarpenterBullet Verified Local Carpenters Network",
+      "telephone": "+918248651695",
+      "priceRange": "₹89 - ₹1599",
       "address": {
         "@type": "PostalAddress",
         "addressLocality": data.area,
@@ -80,8 +120,8 @@ export function buildProgrammaticJSONLD(data: ProgrammaticSEOData, faqs: Array<{
       },
       "aggregateRating": {
         "@type": "AggregateRating",
-        "ratingValue": data.avgRating || "4.8",
-        "reviewCount": data.providerCount ? data.providerCount * 14 : "85"
+        "ratingValue": data.avgRating || "4.9",
+        "reviewCount": data.providerCount ? data.providerCount * 14 : "1420"
       }
     },
     "areaServed": {
@@ -118,6 +158,7 @@ export function buildProgrammaticJSONLD(data: ProgrammaticSEOData, faqs: Array<{
 
   return {
     breadcrumbsSchema: JSON.stringify(breadcrumbsSchema),
+    localBusinessSchema: JSON.stringify(localBusinessSchema),
     serviceSchema: JSON.stringify(serviceSchema),
     faqSchema: JSON.stringify(faqSchema),
   };

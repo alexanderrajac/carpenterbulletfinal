@@ -16,6 +16,7 @@ const searchSchema = z.object({
 export const Route = createFileRoute("/shop")({
   validateSearch: zodValidator(searchSchema),
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.carpenterbullet.com/shop" }],
     meta: [
       { title: "Shop Wood Products — Furniture, Timber & Tools | CarpenterBullet WoodVerse" },
       {
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/shop")({
   },
   component: Shop,
   pendingComponent: ShopSkeleton,
-  errorComponent: ({ error }) => <div className="p-12 text-center">{error.message}</div>,
+  errorComponent: ({ error }) => <div className="p-12 text-center">{(error as any)?.message || "An unexpected error occurred."}</div>,
 });
 
 const categoriesQO = queryOptions({ queryKey: ["categories"], queryFn: () => listCategories() });

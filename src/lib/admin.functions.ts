@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { serverCache } from "@/lib/server-cache";
 
 async function assertAdmin(supabase: ReturnType<typeof Object>, userId: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -23,7 +24,7 @@ const ProductInput = z.object({
   name: z.string().min(1).max(160),
   description: z.string().max(4000).default(""),
   price_cents: z.number().int().min(0).max(100_000_000),
-  image_url: z.string().max(500).nullable().optional(),
+  image_url: z.string().max(5000).nullable().optional(),
   category_id: z.string().uuid().nullable().optional(),
   stock: z.number().int().min(0).max(100000),
   featured: z.boolean(),
@@ -55,18 +56,40 @@ export const upsertProduct = createServerFn({ method: "POST" })
       const { error } = await supabaseAdmin.from("products").update(catalogData).eq("id", data.id);
       if (error) throw new Error(error.message);
 
-      // Upsert platform offer
-      const { error: offerErr } = await supabaseAdmin
+      // Update or insert platform offer (vendor_id IS NULL cannot use onConflict reliably in Postgres)
+      const { data: existingOffer } = await supabaseAdmin
         .from("vendor_offers")
-        .upsert({
-          product_id: data.id,
-          vendor_id: null,
-          price_cents: data.price_cents,
-          stock: data.stock,
-          is_active: true
-        }, { onConflict: "product_id,vendor_id" });
-      if (offerErr) throw new Error(offerErr.message);
+        .select("id")
+        .eq("product_id", data.id)
+        .is("vendor_id", null)
+        .limit(1)
+        .maybeSingle();
 
+      if (existingOffer) {
+        const { error: offerErr } = await supabaseAdmin
+          .from("vendor_offers")
+          .update({
+            price_cents: data.price_cents,
+            stock: data.stock,
+            is_active: true,
+          })
+          .eq("id", existingOffer.id);
+        if (offerErr) throw new Error(offerErr.message);
+      } else {
+        const { error: offerErr } = await supabaseAdmin
+          .from("vendor_offers")
+          .insert({
+            product_id: data.id,
+            vendor_id: null,
+            price_cents: data.price_cents,
+            stock: data.stock,
+            is_active: true,
+          });
+        if (offerErr) throw new Error(offerErr.message);
+      }
+
+      serverCache.invalidate("products:");
+      serverCache.invalidate("product:");
       return { id: data.id };
     }
 
@@ -89,6 +112,8 @@ export const upsertProduct = createServerFn({ method: "POST" })
       });
     if (offerErr) throw new Error(offerErr.message);
 
+    serverCache.invalidate("products:");
+    serverCache.invalidate("product:");
     return { id: row.id };
   });
 
@@ -100,6 +125,8 @@ export const deleteProduct = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("products").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
+    serverCache.invalidate("products:");
+    serverCache.invalidate("product:");
     return { ok: true };
   });
 
@@ -132,6 +159,8 @@ export const deleteProducts = createServerFn({ method: "POST" })
     }
     const { error } = await supabaseAdmin.from("products").delete().in("id", data.ids);
     if (error) throw new Error(error.message);
+    serverCache.invalidate("products:");
+    serverCache.invalidate("product:");
     return { ok: true };
   });
 
@@ -159,6 +188,8 @@ export const purgeAllProducts = createServerFn({ method: "POST" })
       .delete()
       .neq("id", "00000000-0000-0000-0000-000000000000");
     if (error) throw new Error(error.message);
+    serverCache.invalidate("products:");
+    serverCache.invalidate("product:");
     return { ok: true };
   });
 
@@ -180,6 +211,8 @@ export const bulkUpdateCategory = createServerFn({ method: "POST" })
       .update({ category_id: data.category_id })
       .in("id", data.ids);
     if (error) throw new Error(error.message);
+    serverCache.invalidate("products:");
+    serverCache.invalidate("product:");
     return { ok: true };
   });
 
@@ -201,6 +234,8 @@ export const bulkUpdateFeatured = createServerFn({ method: "POST" })
       .update({ featured: data.featured })
       .in("id", data.ids);
     if (error) throw new Error(error.message);
+    serverCache.invalidate("products:");
+    serverCache.invalidate("product:");
     return { ok: true };
   });
 
@@ -223,6 +258,8 @@ export const bulkUpdateStock = createServerFn({ method: "POST" })
       .in("product_id", data.ids)
       .is("vendor_id", null);
     if (error) throw new Error(error.message);
+    serverCache.invalidate("products:");
+    serverCache.invalidate("product:");
     return { ok: true };
   });
 
@@ -320,6 +357,8 @@ export const upsertCategory = createServerFn({ method: "POST" })
     if (data.id) {
       const { error } = await supabaseAdmin.from("categories").update(data).eq("id", data.id);
       if (error) throw new Error(error.message);
+      serverCache.invalidate("categories");
+      serverCache.invalidate("products:");
       return { id: data.id };
     }
     const { data: row, error } = await supabaseAdmin
@@ -328,6 +367,7 @@ export const upsertCategory = createServerFn({ method: "POST" })
       .select("id")
       .single();
     if (error || !row) throw new Error(error?.message ?? "Insert failed");
+    serverCache.invalidate("categories");
     return { id: row.id };
   });
 
@@ -339,6 +379,8 @@ export const deleteCategory = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("categories").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
+    serverCache.invalidate("categories");
+    serverCache.invalidate("products:");
     return { ok: true };
   });
 
@@ -470,6 +512,8 @@ export const adminVerifyProduct = createServerFn({ method: "POST" })
       .update({ is_approved: data.isApproved })
       .eq("id", data.productId);
     if (error) throw new Error(error.message);
+    serverCache.invalidate("products:");
+    serverCache.invalidate("product:");
     return { ok: true };
   });
 

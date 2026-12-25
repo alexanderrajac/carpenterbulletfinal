@@ -21,6 +21,7 @@ import {
   Hammer,
   Shield,
   Zap,
+  Camera,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveImage } from "@/lib/product-images";
@@ -138,11 +139,90 @@ const LOCAL_AREA_INTELLIGENCE: Record<string, AreaData> = {
     activeCarpenters: 4,
     popularStreets: "Mudichur High Road, Attai Company Stop, Mahalakshmi Nagar",
   },
+  mannivakkam: {
+    pincode: "600048",
+    landmarks: [
+      "Mannivakkam Junction & High Road",
+      "Nallambakkam Road",
+      "Otteri Lake border",
+      "Sri Ramanujar Engineering College Road",
+      "Mudichur-Walajabad State Highway",
+      "Near Vandalur New Bus Terminus"
+    ],
+    responseTime: "15 to 20 mins",
+    activeCarpenters: 5,
+    popularStreets: "Mannivakkam High Road, Nallambakkam Road, Sri Krishna Nagar, Mahalakshmi Avenue, Pushpa Nagar",
+  },
+  porur: {
+    pincode: "600116",
+    landmarks: ["Porur Roundana", "DLF IT Park", "Ramachandra Hospital & University", "Mount-Poonamallee Road", "Kundrathur Main Road"],
+    responseTime: "20 to 30 mins",
+    activeCarpenters: 6,
+    popularStreets: "Mount-Poonamallee High Rd, Arcot Rd, Kundrathur Main Rd, Trunk Rd",
+  },
+  velachery: {
+    pincode: "600042",
+    landmarks: ["Vijayanagar Bus Terminus", "Velachery Railway Station", "Phoenix Marketcity Mall", "100 Feet Bypass Road", "Kaiveli Junction"],
+    responseTime: "20 to 30 mins",
+    activeCarpenters: 6,
+    popularStreets: "100 Feet Bypass Road, Velachery Main Road, Gandhi Road, Taramani Link Road",
+  },
+  sholinganallur: {
+    pincode: "600119",
+    landmarks: ["Sholinganallur Signal", "OMR IT Express Highway", "ELCOT SEZ", "Perumbakkam Main Road", "Classic Farms"],
+    responseTime: "25 to 35 mins",
+    activeCarpenters: 5,
+    popularStreets: "OMR High Road, Perumbakkam Main Rd, ECR Link Road",
+  },
+  madipakkam: {
+    pincode: "600091",
+    landmarks: ["Madipakkam Koot Road", "Puzhuthivakkam Lake", "Balaiah Garden", "Kuberan Nagar", "Moovarasampettai"],
+    responseTime: "20 to 30 mins",
+    activeCarpenters: 5,
+    popularStreets: "Medavakkam Main Road, Balaiah Garden 1st Main, Kuberan Nagar Main Road",
+  },
+  omr: {
+    pincode: "600097",
+    landmarks: ["Thoraipakkam Toll", "Navalur Toll", "Sholinganallur Junction", "Kandanchavadi IT Corridor", "Karapakkam"],
+    responseTime: "25 to 35 mins",
+    activeCarpenters: 7,
+    popularStreets: "Old Mahabalipuram Road, Rajiv Gandhi Salai, 200 Feet Radial Road",
+  },
+  ambattur: {
+    pincode: "600053",
+    landmarks: ["Ambattur Industrial Estate", "Ambattur OT Bus Stand", "Rakki Cinemas", "Dunlop", "Menambedu"],
+    responseTime: "25 to 35 mins",
+    activeCarpenters: 5,
+    popularStreets: "CTH Road, Ambattur Redhills Rd, MTH Road",
+  },
+  "anna-nagar": {
+    pincode: "600040",
+    landmarks: ["Anna Nagar Roundana", "Anna Nagar Tower Park", "Thirumangalam Metro Station", "2nd Avenue", "Shanthi Colony"],
+    responseTime: "25 to 35 mins",
+    activeCarpenters: 6,
+    popularStreets: "2nd Avenue, Shanthi Colony Main Rd, 100 Feet Road Thirumangalam",
+  },
+  "t-nagar": {
+    pincode: "600017",
+    landmarks: ["Panagal Park", "Pondy Bazaar", "Usman Road Flyover", "Ranganathan Street", "Vani Mahal"],
+    responseTime: "25 to 35 mins",
+    activeCarpenters: 6,
+    popularStreets: "South Usman Road, North Usman Road, G.N. Chetty Road, Venkatanarayana Road",
+  },
+  adyar: {
+    pincode: "600020",
+    landmarks: ["Adyar Signal", "Malhar Hospital", "Besant Nagar Beach Corridor", "L.B. Road", "Gandhi Nagar"],
+    responseTime: "25 to 35 mins",
+    activeCarpenters: 5,
+    popularStreets: "Lattice Bridge (LB) Road, Sardar Patel Road, 1st Cross Road Gandhi Nagar",
+  },
 };
 
 const CHENNAI_SOUTH_AREAS = [
+  { name: "Mannivakkam", slug: "mannivakkam", pincode: "600048" },
   { name: "Vandalur", slug: "vandalur", pincode: "600048" },
   { name: "Perungalathur", slug: "perungalathur", pincode: "600063" },
+  { name: "Mudichur", slug: "mudichur", pincode: "600048" },
   { name: "Urapakkam", slug: "urapakkam", pincode: "603210" },
   { name: "Tambaram", slug: "tambaram", pincode: "600045" },
   { name: "Guduvanchery", slug: "guduvanchery", pincode: "603202" },
@@ -150,10 +230,11 @@ const CHENNAI_SOUTH_AREAS = [
   { name: "Pallavaram", slug: "pallavaram", pincode: "600043" },
   { name: "Selaiyur", slug: "selaiyur", pincode: "600073" },
   { name: "Medavakkam", slug: "medavakkam", pincode: "600100" },
-  { name: "Mudichur", slug: "mudichur", pincode: "600048" },
-  { name: "Mannivakkam", slug: "mannivakkam", pincode: "600048" },
-  { name: "Porur", slug: "porur", pincode: "600116" },
+  { name: "Madipakkam", slug: "madipakkam", pincode: "600091" },
   { name: "Velachery", slug: "velachery", pincode: "600042" },
+  { name: "Porur", slug: "porur", pincode: "600116" },
+  { name: "Sholinganallur", slug: "sholinganallur", pincode: "600119" },
+  { name: "OMR", slug: "omr", pincode: "600097" },
 ];
 
 const LOCAL_SERVICES_RATE_CARD = [
@@ -204,6 +285,22 @@ const LOCAL_SERVICES_RATE_CARD = [
     desc: "Concealed floating shelves, heavy vanity mirrors, wall frames, ceiling cloth hangers",
     slug: "shelf",
     icon: "🔨",
+  },
+  {
+    name: "Window & Balcony Mosquito Net Installation",
+    price: "₹499 - ₹4,800",
+    time: "45 - 90 mins",
+    desc: "Magnetic window screens, washable Velcro mesh & pleated retractable sliding balcony doors",
+    slug: "mosquito-net",
+    icon: "🦟",
+  },
+  {
+    name: "Sliding Wardrobe Channel & Roller Repair",
+    price: "₹299 - ₹699",
+    time: "30 - 60 mins",
+    desc: "Heavy-duty bottom wheel replacement, aluminum top track realignment & anti-jump locks",
+    slug: "wardrobe-sliding-door",
+    icon: "🚪",
   },
 ];
 
@@ -382,13 +479,13 @@ function LocalAreaCarpentersPage() {
             <div className="flex flex-wrap gap-3 pt-4">
               <a
                 href={`https://wa.me/918248651695?text=${encodeURIComponent(
-                  `Hello Master Carpenter Raja, I need a carpenter at ${formattedArea}, ${formattedCity} (${areaInfo.pincode}). Please let me know your arrival time.`
+                  `Hello Master Carpenter Raja, I am sending a photo of my carpentry repair in ${formattedArea}, ${formattedCity} (${areaInfo.pincode}). Please check and send the price estimate and arrival time.`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-6 py-3.5 rounded-full shadow-lg transition-transform hover:scale-105 cursor-pointer"
+                className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-sm font-black px-6 py-3.5 rounded-full shadow-lg shadow-emerald-950/40 transition-transform hover:scale-105 cursor-pointer"
               >
-                <MessageSquare className="w-4 h-4" /> WhatsApp Carpenter Raja (Instant)
+                <Camera className="w-4 h-4 text-zinc-950" /> 📸 Send Photo on WhatsApp (Instant Quote)
               </a>
 
               <a
@@ -453,6 +550,67 @@ function LocalAreaCarpentersPage() {
 
       {/* Main Content Area */}
       <div className="max-w-6xl mx-auto px-4 py-12 space-y-16">
+        {/* 📸 2-Minute WhatsApp Photo Quote Banner */}
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-950/90 via-zinc-900 to-emerald-950/90 border-2 border-emerald-500/50 p-6 sm:p-8 shadow-2xl">
+          <div className="absolute top-0 right-0 -mt-8 -mr-8 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+          
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative z-10">
+            <div className="space-y-3 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                  <Camera className="w-3.5 h-3.5 text-emerald-400" /> Instant 2-Minute Quote
+                </span>
+                <span className="text-xs text-zinc-400 font-medium">⚡ 100% Free Inspection Estimate • Zero Obligation</span>
+              </div>
+
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                Send Photo on WhatsApp. Get Your Exact Price in 2 Minutes.
+              </h2>
+
+              <p className="text-sm text-zinc-300 leading-relaxed font-light">
+                Have a stuck door, broken Godrej lock, loose wardrobe hinge, or need custom woodwork in {formattedArea}? Snap a photo on your phone and WhatsApp Master Carpenter Raja. We'll send an exact upfront price and arrival time right away.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-400 pt-1">
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>Door alignment & trimming</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>Lock & latch replacement</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>Cupboard hydraulic hinges</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="w-full lg:w-auto shrink-0 flex flex-col sm:flex-row lg:flex-col gap-3">
+              <a
+                href={`https://wa.me/918248651695?text=${encodeURIComponent(
+                  `Hello Master Carpenter Raja, I am sending a photo of my carpentry work in ${formattedArea}, ${formattedCity} (${areaInfo.pincode}). Please check and send the price estimate and arrival time.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-sm px-7 py-4 rounded-2xl shadow-xl shadow-emerald-950/50 transition transform active:scale-95 cursor-pointer text-center"
+              >
+                <Camera className="w-5 h-5 text-zinc-950 shrink-0" />
+                <span>📸 Send Photo on WhatsApp</span>
+              </a>
+
+              <a
+                href="tel:8248651695"
+                className="inline-flex items-center justify-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs px-5 py-3 rounded-xl border border-zinc-700 transition cursor-pointer text-center"
+              >
+                <Phone className="w-4 h-4 text-amber-400" />
+                <span>Or Call Direct: 8248651695</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
         {/* Local Area Coverage & Landmarks */}
         <section className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 sm:p-8">
           <div className="flex items-center gap-3 mb-4">
@@ -645,6 +803,35 @@ function LocalAreaCarpentersPage() {
           </div>
         </section>
 
+        {/* Apartment Community Partner Banner */}
+        <section className="rounded-3xl border border-amber-500/25 bg-gradient-to-r from-amber-500/10 via-zinc-900 to-zinc-950 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+              Gated Communities in {formattedArea}
+            </span>
+            <h3 className="font-display text-lg font-bold text-white">
+              Apartment Resident? Get 15% Off & 20-Min Priority Arrival
+            </h3>
+            <p className="text-xs text-zinc-400">
+              Register your apartment association or share our resident WhatsApp kit for zero travel fees in {formattedArea}.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <Link
+              to={"/apartments" as any}
+              className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition"
+            >
+              Apartment Partner →
+            </Link>
+            <Link
+              to="/projects"
+              className="px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 hover:border-amber-500/40 text-zinc-200 text-xs font-semibold transition"
+            >
+              Real Work Gallery
+            </Link>
+          </div>
+        </section>
+
         {/* Nearby Localities Interlinking Hub */}
         <section className="bg-zinc-900/40 border border-zinc-800/80 rounded-3xl p-6 sm:p-8 space-y-4">
           <h3 className="font-semibold text-sm text-white">
@@ -667,6 +854,29 @@ function LocalAreaCarpentersPage() {
             ))}
           </div>
         </section>
+      </div>
+
+      {/* Mobile Sticky Booking Bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-50 p-2.5 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800 shadow-2xl flex items-center justify-between gap-2 sm:hidden pb-safe">
+        <a
+          href={`https://wa.me/918248651695?text=${encodeURIComponent(
+            `Hello Master Carpenter Raja, I am sending a photo of my carpentry repair in ${formattedArea}, ${formattedCity} (${areaInfo.pincode}). Please check and send the price estimate and arrival time.`
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex-1 flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black py-3 px-2 rounded-xl shadow-md active:scale-95 transition-transform"
+        >
+          <Camera className="w-4 h-4 shrink-0 text-emerald-200 animate-pulse" />
+          <span>📸 Photo Quote</span>
+        </a>
+
+        <a
+          href="tel:8248651695"
+          className="flex-1 flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-zinc-950 text-xs font-extrabold py-3 px-3 rounded-xl shadow-md active:scale-95 transition-transform"
+        >
+          <Phone className="w-4 h-4 shrink-0" />
+          <span>Call 8248651695</span>
+        </a>
       </div>
     </div>
   );

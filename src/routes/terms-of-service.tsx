@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/terms-of-service")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.carpenterbullet.com/terms-of-service" }],
     meta: [
       { title: "Terms & Conditions — CarpenterBullet" },
       {

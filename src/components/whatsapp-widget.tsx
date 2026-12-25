@@ -35,6 +35,11 @@ export function WhatsAppWidget() {
 
   const quickEnquiries = [
     {
+      title: "📸 Send Photo for Price Quote",
+      desc: "Snap a photo & get instant 2-min estimate from Raja",
+      msg: "Hi Master Raja, I am sending a photo of my carpentry repair. Please check and send the price estimate and arrival time.",
+    },
+    {
       title: "🛋️ Custom Furniture Order",
       desc: "Get a quote for custom cot, sofa, or dining table",
       msg: "Hi CarpenterBullet! I want a quote for custom solid wood furniture in Chennai/Tamil Nadu.",

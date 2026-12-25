@@ -11,7 +11,7 @@ export const listCategories = createServerFn({ method: "GET" }).handler(async ()
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin.from("categories").select("*").order("name");
   if (error) throw new Error(error.message);
-  return serverCache.set("categories", data ?? [], 300);
+  return serverCache.set("categories", data ?? [], 3600);
 });
 
 export const listProducts = createServerFn({ method: "GET" })
@@ -70,7 +70,7 @@ export const listProducts = createServerFn({ method: "GET" })
       };
     });
 
-    return serverCache.set(cacheKey, result, 60);
+    return serverCache.set(cacheKey, result, 1800);
   });
 
 export const getProduct = createServerFn({ method: "GET" })
@@ -304,7 +304,23 @@ export const getMyRoles = createServerFn({ method: "GET" })
       .from("user_roles")
       .select("role")
       .eq("user_id", context.userId);
-    return (data ?? []).map((r) => r.role);
+    const roles: string[] = (data ?? []).map((r) => r.role);
+
+    // Identify delegated subadmins (e.g. catalog managers)
+    const subadminEmails = (process.env.SUBADMIN_EMAILS || "venkat63740@gmail.com")
+      .split(",")
+      .map((e) => e.trim().toLowerCase());
+
+    const { data: userData } = await context.supabase.auth.getUser();
+    const userEmail = userData?.user?.email?.toLowerCase();
+
+    if (userEmail && subadminEmails.includes(userEmail)) {
+      if (!roles.includes("subadmin")) {
+        roles.push("subadmin");
+      }
+    }
+
+    return roles;
   });
 
 export const checkAdminExists = createServerFn({ method: "GET" }).handler(async () => {

@@ -13,6 +13,7 @@ const vendorsQO = queryOptions({
 
 export const Route = createFileRoute("/shops")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.carpenterbullet.com/shops" }],
     meta: [
       { title: "Verified Woodwork Shops & Carpenters | CarpenterBullet WoodVerse" },
       {
@@ -158,24 +159,34 @@ function ShopsPage() {
                     </span>
                   </div>
                   
-                  <div className="flex gap-2 mt-1">
+                  <div className="flex flex-col gap-2 mt-1">
                     <Link
-                      to="/carpenter/$id"
-                      params={{ id: v.id }}
-                      className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl bg-primary text-primary-foreground hover:bg-primary/95 text-xs font-semibold py-2.5 transition duration-200 cursor-pointer active:scale-95 shadow-sm"
+                      to="/book-service/$serviceId"
+                      params={{ serviceId: "32b0836a-23ed-44e4-bd6e-22881e1c1e75" }}
+                      search={{ vendor: v.id } as any}
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold py-2.5 transition duration-200 cursor-pointer active:scale-95 shadow-sm"
                     >
-                      Visit Shop Catalog
+                      ⚡ Book Home Visit — Just ₹99
                     </Link>
-
-                    {v.phone_number && (
-                      <a
-                        href={`tel:${v.phone_number}`}
-                        className="inline-flex items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2.5 text-xs font-bold transition shadow-sm"
-                        title="Call Workshop Tel"
+                    <div className="flex gap-2">
+                      <Link
+                        to="/carpenter/$id"
+                        params={{ id: v.id }}
+                        className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl bg-primary text-primary-foreground hover:bg-primary/95 text-xs font-semibold py-2.5 transition duration-200 cursor-pointer active:scale-95 shadow-sm"
                       >
-                        <Phone className="h-4 w-4" />
-                      </a>
-                    )}
+                        Visit Carpenter Profile
+                      </Link>
+
+                      {v.phone_number && (
+                        <a
+                          href={`tel:${v.phone_number}`}
+                          className="inline-flex items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2.5 text-xs font-bold transition shadow-sm"
+                          title="Call Workshop Tel"
+                        >
+                          <Phone className="h-4 w-4" />
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </div>
               </motion.div>

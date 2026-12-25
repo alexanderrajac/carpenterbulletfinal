@@ -4,8 +4,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { listCategories } from "@/lib/products.functions";
 import { listVendorProducts, vendorUpsertProduct, vendorDeleteProduct } from "@/lib/vendor.functions";
 import { formatPrice } from "@/lib/format";
-import { resolveImage, uploadImage } from "@/lib/product-images";
-import { Plus, Edit2, Trash2, X, Search, Info, Loader2, Upload } from "lucide-react";
+import { resolveImage, uploadImage, uploadMultipleImages } from "@/lib/product-images";
+import { Plus, Edit2, Trash2, X, Search, Info, Loader2, Upload, Star, ArrowLeft, ArrowRight, Image as ImageIcon } from "lucide-react";
 import { useState, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -46,6 +46,10 @@ function VendorProductsPage() {
   const [editingProduct, setEditingProduct] = useState<any | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
+  const [images, setImages] = useState<string[]>([]);
+  const [newImageUrl, setNewImageUrl] = useState("");
+  const [isDragging, setIsDragging] = useState(false);
+
   const [formData, setFormData] = useState({
     id: "",
     name: "",
@@ -54,7 +58,6 @@ function VendorProductsPage() {
     stock: "5",
     category_id: "",
     description: "",
-    image_url: "p2-dining-table.jpg", // default preset image
     featured: false,
   });
 
@@ -62,35 +65,81 @@ function VendorProductsPage() {
   const [uploadProgress, setUploadProgress] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement> | { target: { files: FileList | File[] } }) => {
+    const rawFiles = e.target.files ? Array.from(e.target.files) : [];
+    if (rawFiles.length === 0) return;
 
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error("File too large. Maximum size is 10MB.");
-      return;
+    const validFiles: File[] = [];
+    for (const f of rawFiles) {
+      if (f.size > 10 * 1024 * 1024) {
+        toast.error(`"${f.name}" exceeds 10MB limit.`);
+      } else {
+        validFiles.push(f);
+      }
     }
+    if (validFiles.length === 0) return;
 
     setUploading(true);
-    setUploadProgress(`Uploading ${file.name}...`);
+    setUploadProgress(`Uploading ${validFiles.length} image${validFiles.length > 1 ? "s" : ""}...`);
     try {
-      const fileExt = file.name.split(".").pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
-      const filePath = `products/${fileName}`;
+      const publicUrls = await uploadMultipleImages(
+        validFiles,
+        "products",
+        (done, total, name) => {
+          setUploadProgress(`Uploading image ${done}/${total}... (${name})`);
+        }
+      );
 
-      const publicUrl = await uploadImage(file, filePath);
-
-      setFormData((prev) => ({
-        ...prev,
-        image_url: publicUrl,
-      }));
-      toast.success("Image uploaded successfully!");
+      setImages((prev) => [...prev, ...publicUrls]);
+      toast.success(`Uploaded ${publicUrls.length} image${publicUrls.length > 1 ? "s" : ""} successfully!`);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     } catch (err: any) {
       toast.error(`Upload failed: ${err.message}`);
     } finally {
       setUploading(false);
       setUploadProgress(null);
     }
+  };
+
+  const handleAddImageUrl = () => {
+    if (newImageUrl.trim()) {
+      const splitUrls = newImageUrl
+        .split(/[\n,]+/)
+        .map((u) => u.trim())
+        .filter(Boolean);
+      if (splitUrls.length > 0) {
+        setImages((prev) => [...prev, ...splitUrls]);
+        setNewImageUrl("");
+        toast.success(`Added ${splitUrls.length} image URL${splitUrls.length > 1 ? "s" : ""}!`);
+      }
+    }
+  };
+
+  const handleMakeMain = (index: number) => {
+    if (index === 0) return;
+    setImages((prev) => {
+      const target = prev[index];
+      const remaining = prev.filter((_, i) => i !== index);
+      return [target, ...remaining];
+    });
+    toast.success("Set as main product image.");
+  };
+
+  const handleMoveImage = (index: number, direction: "left" | "right") => {
+    const targetIndex = direction === "left" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= images.length) return;
+    setImages((prev) => {
+      const copy = [...prev];
+      const temp = copy[index];
+      copy[index] = copy[targetIndex];
+      copy[targetIndex] = temp;
+      return copy;
+    });
+  };
+
+  const handleRemoveImage = (index: number) => {
+    setImages((prev) => prev.filter((_, i) => i !== index));
+    toast.success("Image removed.");
   };
 
   // Filter products
@@ -135,9 +184,10 @@ function VendorProductsPage() {
       stock: "5",
       category_id: categories[0]?.id || "",
       description: "",
-      image_url: "p2-dining-table.jpg",
       featured: false,
     });
+    setImages(["p2-dining-table.jpg"]);
+    setNewImageUrl("");
     setEditingProduct(null);
     setModalOpen(true);
   };
@@ -152,9 +202,10 @@ function VendorProductsPage() {
       stock: String(p.stock),
       category_id: p.category_id || "",
       description: p.description || "",
-      image_url: p.image_url || "",
       featured: p.featured || false,
     });
+    setImages(p.image_url ? p.image_url.split(",").map((s: string) => s.trim()).filter(Boolean) : []);
+    setNewImageUrl("");
     setModalOpen(true);
   };
 
@@ -181,7 +232,7 @@ function VendorProductsPage() {
       price_cents: Math.round(priceINR * 100),
       stock: parseInt(formData.stock, 10),
       category_id: formData.category_id || null,
-      image_url: formData.image_url || null,
+      image_url: images.join(", ") || null,
       featured: formData.featured,
     };
 
@@ -255,12 +306,21 @@ function VendorProductsPage() {
                 {filteredProducts.map((p) => (
                   <tr key={p.id} className="hover:bg-accent/30 transition-colors">
                     <td className="p-4">
-                      <div className="h-10 w-10 rounded-lg overflow-hidden border border-border/50 bg-muted">
+                      <div className="relative h-10 w-10 shrink-0 rounded-lg overflow-hidden border border-border/50 bg-muted">
                         <img
                           src={resolveImage(p.image_url, "f_auto,q_auto,w_100")}
                           alt={p.name}
                           className="h-full w-full object-cover"
                         />
+                        {p.image_url && p.image_url.includes(",") && (
+                          <span
+                            title={`${p.image_url.split(",").length} gallery images`}
+                            className="absolute -bottom-1 -right-1 text-[8px] font-bold bg-primary text-primary-foreground px-1 py-0.2 rounded-full shadow-xs flex items-center gap-0.5"
+                          >
+                            <ImageIcon className="h-2 w-2" />
+                            {p.image_url.split(",").length}
+                          </span>
+                        )}
                       </div>
                     </td>
                     <td className="p-4 font-semibold text-foreground">
@@ -422,75 +482,152 @@ function VendorProductsPage() {
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-xs text-muted-foreground block font-medium">Product Image</label>
-                  
-                  {/* Preview of current image */}
-                  {formData.image_url && (
-                    <div className="relative h-24 w-24 rounded-2xl overflow-hidden border border-border bg-muted/40 shadow-sm">
-                      <img
-                        src={resolveImage(formData.image_url)}
-                        alt="Product preview"
-                        className="h-full w-full object-cover"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setFormData({ ...formData, image_url: "" })}
-                        className="absolute top-1.5 right-1.5 bg-black/60 hover:bg-black/80 rounded-full p-1 text-white cursor-pointer transition border-none"
-                        title="Remove image"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
+                {/* Dynamic Multi-Image Gallery */}
+                <div className="space-y-3 p-4 rounded-2xl border-2 border-dashed border-border bg-muted/10">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <Upload className="h-3.5 w-3.5" />
+                      Product Gallery (Multi-Image Support)
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full font-mono">
+                        {images.length} image{images.length !== 1 ? "s" : ""}
+                      </span>
+                      {images.length >= 2 && (
+                        <span className="text-[9px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-1.5 py-0.5 rounded-full border border-emerald-500/20">
+                          ✓ Multi-photo active
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Image Thumbnails Preview */}
+                  {images.length > 0 && (
+                    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 max-h-[220px] overflow-y-auto p-2 border border-border/40 rounded-xl bg-card">
+                      {images.map((img, idx) => (
+                        <div
+                          key={idx}
+                          className="relative aspect-square rounded-xl overflow-hidden border border-border group shrink-0 shadow-sm bg-muted/20"
+                        >
+                          <img src={resolveImage(img)} alt="" className="h-full w-full object-cover" />
+                          {idx === 0 ? (
+                            <span className="absolute top-1 left-1 text-[8px] font-extrabold bg-primary text-primary-foreground px-1.5 py-0.5 rounded-md shadow-xs flex items-center gap-0.5 z-10">
+                              <Star className="h-2 w-2 fill-current" /> Main
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleMakeMain(idx)}
+                              title="Set as Main Cover Image"
+                              className="absolute top-1 left-1 opacity-0 group-hover:opacity-100 bg-black/70 hover:bg-primary text-white p-1 rounded-md text-[9px] transition cursor-pointer z-10"
+                            >
+                              <Star className="h-2.5 w-2.5" />
+                            </button>
+                          )}
+
+                          {/* Hover Controls */}
+                          <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-1 transition duration-150">
+                            {idx > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => handleMoveImage(idx, "left")}
+                                title="Move left"
+                                className="bg-white/20 hover:bg-white/40 text-white rounded-md p-1 transition cursor-pointer"
+                              >
+                                <ArrowLeft className="h-3 w-3" />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveImage(idx)}
+                              title="Remove image"
+                              className="bg-destructive/80 hover:bg-destructive text-white rounded-md p-1 transition cursor-pointer"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                            {idx < images.length - 1 && (
+                              <button
+                                type="button"
+                                onClick={() => handleMoveImage(idx, "right")}
+                                title="Move right"
+                                className="bg-white/20 hover:bg-white/40 text-white rounded-md p-1 transition cursor-pointer"
+                              >
+                                <ArrowRight className="h-3 w-3" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   )}
 
-                  {/* Upload Drop Zone / Button */}
-                  <div className="flex flex-col gap-2">
-                    <label
-                      className={`flex flex-col items-center justify-center gap-2 p-4 rounded-xl border border-dashed cursor-pointer transition-colors ${
-                        uploading
-                          ? "border-primary/50 bg-primary/5 animate-pulse"
-                          : "border-border hover:border-primary/50 hover:bg-primary/5"
-                      }`}
-                    >
-                      {uploading ? (
-                        <>
-                          <Loader2 className="h-5 w-5 text-primary animate-spin" />
-                          <p className="text-xs text-primary font-medium">{uploadProgress}</p>
-                        </>
-                      ) : (
-                        <>
-                          <Upload className="h-5 w-5 text-muted-foreground" />
-                          <div className="text-center">
-                            <p className="text-xs font-semibold text-foreground">
-                              Click to upload product image
-                            </p>
-                            <p className="text-[10px] text-muted-foreground mt-0.5">
-                              JPG, PNG, WEBP up to 10MB (Uploaded to Cloudinary)
-                            </p>
-                          </div>
-                        </>
-                      )}
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/*"
-                        onChange={handleImageUpload}
-                        disabled={uploading}
-                        className="sr-only"
-                      />
-                    </label>
+                  {/* Upload Drop Zone / Button with Multi-file & Drag-and-Drop */}
+                  <label
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDragging(true);
+                    }}
+                    onDragLeave={() => setIsDragging(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setIsDragging(false);
+                      if (e.dataTransfer.files?.length) {
+                        handleImageUpload({ target: { files: e.dataTransfer.files } });
+                      }
+                    }}
+                    className={`flex flex-col items-center justify-center gap-2 p-5 rounded-xl border border-dashed cursor-pointer transition-colors ${
+                      isDragging
+                        ? "border-primary bg-primary/10 scale-[1.01]"
+                        : uploading
+                        ? "border-primary/50 bg-primary/5 animate-pulse"
+                        : "border-border hover:border-primary/50 hover:bg-primary/5"
+                    }`}
+                  >
+                    {uploading ? (
+                      <>
+                        <Loader2 className="h-5 w-5 text-primary animate-spin" />
+                        <p className="text-xs text-primary font-medium">{uploadProgress}</p>
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="h-5 w-5 text-muted-foreground" />
+                        <div className="text-center">
+                          <p className="text-xs font-semibold text-foreground">
+                            {isDragging ? "Drop images here to upload!" : "Click to select 2 or more images, or drag & drop"}
+                          </p>
+                          <p className="text-[10px] text-muted-foreground mt-0.5">
+                            Select multiple JPG, PNG, WEBP files up to 10MB (Uploaded to Cloudinary)
+                          </p>
+                        </div>
+                      </>
+                    )}
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleImageUpload}
+                      disabled={uploading}
+                      className="sr-only"
+                    />
+                  </label>
 
-                    {/* Or URL input fallback */}
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        placeholder="Or enter a preset image key or custom URL"
-                        value={formData.image_url}
-                        onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
-                        className="flex-1 rounded-xl border border-border bg-card px-3 py-2 text-xs focus:border-primary outline-none"
-                      />
-                    </div>
+                  {/* URL Input */}
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Or paste image URLs (comma or newline separated)"
+                      value={newImageUrl}
+                      onChange={(e) => setNewImageUrl(e.target.value)}
+                      className="flex-1 rounded-xl border border-border bg-card px-3 py-2 text-xs focus:border-primary outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddImageUrl}
+                      className="rounded-xl bg-secondary px-4 py-2 text-xs border border-border hover:bg-accent font-semibold cursor-pointer transition shrink-0"
+                    >
+                      Add URLs
+                    </button>
                   </div>
                 </div>
 

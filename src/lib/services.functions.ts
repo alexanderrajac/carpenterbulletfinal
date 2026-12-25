@@ -126,18 +126,37 @@ export const RAJA_CARPENTER_VENDOR = {
   custom_price_cents: null,
   profile: {
     id: "8e1ec1ef-3ec5-4d9f-bc9f-94dd85d9a1ab",
-    business_name: "raja wood works",
-    owner_name: "Raja C",
+    business_name: "Raja Wood Works — Alexander Raja (CEO)",
+    owner_name: "Alexander Raja C.",
     phone_number: "8248651695",
-    city: "Kanchipuram",
+    city: "Chennai & Villupuram",
     state: "Tamil Nadu",
-    districts_covered: ["Kanchipuram", "Sriperumbudur", "Chengalpattu", "Chennai"],
-    bio: "Master Carpenter Raja with 15+ years experience in Kanchipuram district. Doorstep repair, door installation, wardrobe assembly, lock replacement, and custom woodwork.",
-    avatar_url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+    districts_covered: ["Chennai", "Chengalpattu", "Viluppuram", "Kancheepuram", "Tiruvallur", "Puducherry"],
+    bio: "Founder & CEO of CarpenterBullet and 3rd-Generation Master Craftsman. Specialist in solid Burma teak doors, hand-carved pooja mandirs, modular kitchens, sliding wardrobes, mosquito nets & ₹99 doorstep inspection visits.",
+    avatar_url: "ceo-alexander-raja.jpg",
     is_approved: true,
   },
   avg_rating: "4.9",
-  review_count: 56,
+  review_count: 84,
+};
+
+export const CHIDAMBARAM_CARPENTER_VENDOR = {
+  vendor_id: "c756dfc2-72f2-4ed9-a216-c92b30be7d0a",
+  custom_price_cents: null,
+  profile: {
+    id: "c756dfc2-72f2-4ed9-a216-c92b30be7d0a",
+    business_name: "Chidambaram Master Carpentry Works",
+    owner_name: "Chidambaram",
+    phone_number: "9047672660",
+    city: "Villupuram & Chennai",
+    state: "Tamil Nadu",
+    districts_covered: ["Chennai", "Chengalpattu", "Viluppuram", "Kancheepuram", "Tiruvallur", "Cuddalore"],
+    bio: "Senior Master Carpenter & Structural Joinery Expert. Specialist in solid teak main doors (Vasakal), bed & cot assembly, cupboard hinges, Godrej lock repairs & ₹99 doorstep inspection visits.",
+    avatar_url: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=800&q=80",
+    is_approved: true,
+  },
+  avg_rating: "4.9",
+  review_count: 42,
 };
 
 // ─── Public: List all active services ───
@@ -153,12 +172,12 @@ export const listServices = createServerFn({ method: "GET" }).handler(async () =
       .eq("is_active", true)
       .order("sort_order");
     if (!error && data && data.length > 0) {
-      return serverCache.set("active_services", data, 300);
+      return serverCache.set("active_services", data, 3600);
     }
   } catch {
     // Fallback to complete 65 Urban Company Carpenter Services
   }
-  return serverCache.set("active_services", URBAN_CARPENTER_SERVICES_SEED, 300);
+  return serverCache.set("active_services", URBAN_CARPENTER_SERVICES_SEED, 3600);
 });
 
 // ─── Public: List services grouped by category ───
@@ -187,7 +206,7 @@ export const listServicesByCategory = createServerFn({ method: "GET" }).handler(
     if (!grouped[s.category]) grouped[s.category] = [];
     grouped[s.category].push(s);
   });
-  return serverCache.set("services_grouped", grouped, 300);
+  return serverCache.set("services_grouped", grouped, 3600);
 });
 
 
@@ -289,8 +308,8 @@ export const searchNearbyCarpenters = createServerFn({ method: "GET" })
       // Fallback
     }
 
-    // Always include Master Carpenter Raja (8248651695) for Kanchipuram & Tamil Nadu!
-    return [RAJA_CARPENTER_VENDOR];
+    // Always include both Master Carpenters (Alexander Raja & Chidambaram) across Tamil Nadu!
+    return [RAJA_CARPENTER_VENDOR, CHIDAMBARAM_CARPENTER_VENDOR];
   });
 
 const BookingInput = z.object({
@@ -364,6 +383,94 @@ export const createServiceBooking = createServerFn({ method: "POST" })
       return { booking, serviceName: targetService.name };
     } catch (e: any) {
       // Return optimistic booking confirmation
+      const now = new Date();
+      const dateStr = now.toISOString().slice(0, 10).replace(/-/g, "");
+      const rand = Math.floor(Math.random() * 10000).toString().padStart(4, "0");
+      const bookingNumber = `CB-${dateStr}-${rand}`;
+      const fallbackSvc =
+        URBAN_CARPENTER_SERVICES_SEED.find((s) => s.id === data.service_id) || URBAN_CARPENTER_SERVICES_SEED[0];
+
+      return {
+        booking: {
+          id: `bk-${Date.now()}`,
+          booking_number: bookingNumber,
+          customer_name: data.customer_name,
+          scheduled_date: data.scheduled_date,
+          scheduled_slot: data.scheduled_slot,
+          total_cents: fallbackSvc.starts_at_cents,
+          status: "pending",
+        },
+        serviceName: fallbackSvc.name,
+      };
+    }
+  });
+
+// ─── Public (Guest or Logged-in): Book a carpenter / ₹99 visiting charge ───
+export const createPublicServiceBooking = createServerFn({ method: "POST" })
+  .inputValidator((input: z.infer<typeof BookingInput>) => BookingInput.parse(input))
+  .handler(async ({ data }) => {
+    try {
+      const supabaseAdmin = await getAdmin();
+      const { getRequest } = await import("@tanstack/react-start/server");
+      const { createClient } = await import("@supabase/supabase-js");
+
+      // Optional user lookup from Bearer token if signed in
+      let customerId: string | null = null;
+      try {
+        const req = getRequest();
+        const authHeader = req?.headers?.get("authorization");
+        if (authHeader?.startsWith("Bearer ") && process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY) {
+          const token = authHeader.replace("Bearer ", "");
+          const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY);
+          const { data: claims } = await sb.auth.getClaims(token);
+          if (claims?.claims?.sub) customerId = claims.claims.sub;
+        }
+      } catch {}
+
+      const { data: service } = await supabaseAdmin
+        .from("services")
+        .select("starts_at_cents, name")
+        .eq("id", data.service_id)
+        .maybeSingle();
+
+      const targetService =
+        service || URBAN_CARPENTER_SERVICES_SEED.find((s) => s.id === data.service_id) || URBAN_CARPENTER_SERVICES_SEED[0];
+
+      const { data: carpService } = await supabaseAdmin
+        .from("carpenter_services")
+        .select("custom_price_cents")
+        .eq("vendor_id", data.vendor_id)
+        .eq("service_id", data.service_id)
+        .maybeSingle();
+
+      const totalCents = carpService?.custom_price_cents ?? targetService.starts_at_cents;
+      const now = new Date();
+      const dateStr = now.toISOString().slice(0, 10).replace(/-/g, "");
+      const rand = Math.floor(Math.random() * 10000).toString().padStart(4, "0");
+      const bookingNumber = `CB-${dateStr}-${rand}`;
+
+      const { data: booking, error } = await supabaseAdmin
+        .from("service_bookings")
+        .insert({
+          booking_number: bookingNumber,
+          customer_id: customerId,
+          vendor_id: data.vendor_id,
+          service_id: data.service_id,
+          status: "pending",
+          scheduled_date: data.scheduled_date,
+          scheduled_slot: data.scheduled_slot,
+          customer_name: data.customer_name,
+          customer_phone: data.customer_phone,
+          address: data.address,
+          total_cents: totalCents,
+          notes: data.notes || null,
+        })
+        .select()
+        .single();
+
+      if (error) throw new Error(error.message);
+      return { booking, serviceName: targetService.name };
+    } catch {
       const now = new Date();
       const dateStr = now.toISOString().slice(0, 10).replace(/-/g, "");
       const rand = Math.floor(Math.random() * 10000).toString().padStart(4, "0");
