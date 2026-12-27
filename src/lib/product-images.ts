@@ -16,12 +16,26 @@ import p11 from "@/assets/p11-wood-plane.jpg";
 import p12 from "@/assets/p12-tool-roll.jpg";
 import woodenWatercanAmmaDesign from "@/assets/wooden_watercan_amma_design.jpg";
 import ceoAlexanderRaja from "@/assets/ceo-alexander-raja.jpg";
+import teakWindowFrameJannal from "@/assets/teak-window-frame-jannal.jpg";
+import tataSteelWoodDoorFrame from "@/assets/tata-steel-wood-door-frame.jpg";
+import teakMainDoorVasakal from "@/assets/teak-main-door-vasakal.jpg";
+import teakWoodenVentilator from "@/assets/teak-wooden-ventilator.jpg";
+import teakPoojaMandir from "@/assets/teak-pooja-mandir.jpg";
+import pleatedMosquitoNetDoor from "@/assets/pleated-mosquito-net-door.jpg";
 import { supabase } from "@/integrations/supabase/client";
 
 const map: Record<string, string> = {
   "hero.jpg": hero,
   "ceo-alexander-raja.jpg": ceoAlexanderRaja,
   "wooden_watercan_amma_design.jpg": woodenWatercanAmmaDesign,
+  "real_artisan_wardrobe.jpg": realArtisanWardrobe,
+  "multiverse_chair.jpg": multiverseChair,
+  "teak-window-frame-jannal.jpg": teakWindowFrameJannal,
+  "tata-steel-wood-door-frame.jpg": tataSteelWoodDoorFrame,
+  "teak-main-door-vasakal.jpg": teakMainDoorVasakal,
+  "teak-wooden-ventilator.jpg": teakWoodenVentilator,
+  "teak-pooja-mandir.jpg": teakPoojaMandir,
+  "pleated-mosquito-net-door.jpg": pleatedMosquitoNetDoor,
   "p1-lounge-chair.jpg": p1,
   "p2-dining-table.jpg": p2,
   "p3-side-table.jpg": p3,
